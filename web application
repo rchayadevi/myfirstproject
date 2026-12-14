@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My To-Do App</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: lightblue;
+            text-align: center;
+        }
+
+        .app {
+            background: white;
+            width: 300px;
+            margin: 100px auto;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        input {
+            padding: 10px;
+            width: 180px;
+        }
+
+        button {
+            padding: 10px;
+            background: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        li {
+            margin: 10px;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+        <h2>My To-Do List</h2>
+
+        <input type="text" id="task"
+               placeholder="Enter your task">
+
+        <button onclick="addTask()">Add</button>
+
+        <ul id="list"></ul>
+    </div>
+
+    <script>
+        function addTask() {
+            var task = document.getElementById("task").value;
+
+            if (task == "") {
+                alert("Please enter a task");
+            }
+            else {
+                var li = document.createElement("li");
+
+                li.innerHTML = task +
+                ' <button onclick="this.parentElement.remove()">Delete</button>';
+
+                document.getElementById("list").appendChild(li);
+
+                document.getElementById("task").value = "";
+            }
+        }
+    </script>
+
+</body>
+</html>
