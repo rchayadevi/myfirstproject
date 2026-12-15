@@ -125,12 +125,12 @@ async function summarizeNotes(){
       const formData = new FormData();
       formData.append('file', file);
       formData.append('style', style);
-      response = await fetch('http://127.0.0.1:8000/api/summarize-file', {
+      response = await fetch('https://myfirstproject-paf2.onrender.com/api/summarize-file', {
         method:'POST',
         body:formData
       });
     } else {
-      response = await fetch('http://127.0.0.1:8000/api/summarize', {
+      response = await fetch('https://myfirstproject-paf2.onrender.com/api/summarize', {
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({text:notes, style:style})
@@ -145,7 +145,7 @@ async function summarizeNotes(){
   } catch(error) {
     out.className='output empty';
     out.textContent='Connection error: '+error.message+
-      '\n\nCheck that your FastAPI server is running at http://127.0.0.1:8000.';
+      '\n\nCheck that your FastAPI server is running at https://myfirstproject-paf2.onrender.com.';
   }
 }
 function clearNotes(){document.getElementById('notesInput').value='';document.getElementById('notesFile').value='';const o=document.getElementById('summaryOutput');o.className='output empty';o.textContent='Your summary will appear here.';}
