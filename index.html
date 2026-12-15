@@ -1,76 +1,174 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>My To-Do App</title>
-
-    <style>
-        body {
-            font-family: Arial;
-            background: lightblue;
-            text-align: center;
-        }
-
-        .app {
-            background: white;
-            width: 300px;
-            margin: 100px auto;
-            padding: 20px;
-            border-radius: 10px;
-        }
-
-        input {
-            padding: 10px;
-            width: 180px;
-        }
-
-        button {
-            padding: 10px;
-            background: blue;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
-
-        li {
-            margin: 10px;
-            text-align: left;
-        }
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyGenius AI — Smart Study Workspace</title>
+<style>
+:root{--bg:#f5f7fc;--card:#fff;--ink:#18213b;--muted:#68738e;--primary:#6257e8;--pale:#eeedff;--line:#e7eaf3;--green:#19a879;--orange:#f2a640;--shadow:0 8px 30px #25315b0a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;font-weight:650;background:var(--primary);color:white}button.secondary{background:#f0f2f9;color:var(--ink)}button.ghost{background:transparent;color:var(--muted)}button:active{transform:translateY(1px)}.app{display:flex;min-height:100vh}.sidebar{width:248px;background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px;flex-shrink:0}.brand{display:flex;gap:11px;align-items:center;padding:0 9px;font-weight:800;font-size:18px}.logo{background:linear-gradient(135deg,#7165f4,#a18cff);color:white;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:20px}.nav-label{color:#9aa2b7;font-size:11px;font-weight:800;letter-spacing:1.3px;padding:0 12px;margin-bottom:7px}.nav{display:grid;gap:5px}.nav button{background:transparent;color:#64708b;text-align:left;display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;font-weight:600}.nav button.active,.nav button:hover{background:var(--pale);color:var(--primary)}.side-bottom{margin-top:auto;background:#f5f3ff;padding:16px;border-radius:16px}.side-bottom p{font-size:12px;color:var(--muted);line-height:1.5}.main{flex:1;min-width:0;padding:26px clamp(16px,3vw,38px)}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:27px}.hello h1{margin:0;font-size:26px;letter-spacing:-.7px}.hello p{margin:6px 0 0;color:var(--muted)}.top-actions{display:flex;gap:10px;align-items:center}.avatar{width:40px;height:40px;border-radius:50%;background:#e6e3ff;color:#5e51d9;display:grid;place-items:center;font-weight:800}.page{display:none}.page.active{display:block}.hero{background:linear-gradient(115deg,#6459e9,#8678f6);color:#fff;border-radius:22px;padding:27px;display:flex;justify-content:space-between;gap:20px;align-items:center;box-shadow:var(--shadow)}.hero h2{font-size:25px;margin:0 0 8px}.hero p{margin:0;color:#e8e6ff;line-height:1.5;max-width:520px}.hero .hero-art{font-size:70px;opacity:.9}.hero button{background:#fff;color:#6155df;margin-top:17px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:20px 0}.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow)}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.stat-icon{background:var(--pale);color:var(--primary);width:34px;height:34px;display:grid;place-items:center;border-radius:10px}.stat h3{font-size:26px;margin:13px 0 5px}.stat small{color:var(--green)}.section-head{display:flex;align-items:center;justify-content:space-between;margin:25px 0 13px;gap:10px}.section-head h2{font-size:18px;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.feature{padding:18px;border:1px solid var(--line);background:white;border-radius:17px;cursor:pointer;transition:.15s}.feature:hover{transform:translateY(-2px);border-color:#c9c4ff}.feature .ico{width:43px;height:43px;border-radius:13px;background:var(--pale);display:grid;place-items:center;font-size:21px;margin-bottom:13px}.feature h3{font-size:15px;margin:0 0 7px}.feature p{font-size:13px;line-height:1.5;color:var(--muted);margin:0}.feature span{display:block;color:var(--primary);font-size:12px;font-weight:700;margin-top:13px}.two-col{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}.task{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border-bottom:0}.task input{accent-color:var(--primary);width:17px;height:17px}.task div{flex:1}.task strong{font-size:13px}.task small{display:block;color:var(--muted);margin-top:4px}.pill{display:inline-block;border-radius:20px;background:#f0efff;color:var(--primary);padding:5px 9px;font-size:11px;font-weight:700}.progress{height:7px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;background:var(--primary);border-radius:20%}.input-row{display:flex;gap:10px;flex-wrap:wrap;margin:13px 0}.input,textarea,select{border:1px solid var(--line);background:white;border-radius:11px;padding:11px 12px;color:var(--ink);width:100%;outline-color:#aaa2ff}.input-row .input{flex:1;min-width:180px}.tool-layout{display:grid;grid-template-columns: minmax(0,1fr) 300px;gap:16px}.workspace{background:white;border:1px solid var(--line);border-radius:17px;padding:20px}.workspace h3{margin:0 0 8px}.workspace p.sub{color:var(--muted);margin:0 0 16px;font-size:13px}.workspace textarea{min-height:180px;resize:vertical;line-height:1.6}.output{background:#f8f8ff;border:1px dashed #d9d5ff;border-radius:13px;padding:15px;margin-top:15px;min-height:80px;line-height:1.6;white-space:pre-wrap}.output.empty{color:#929ab0}.tips{background:white;border:1px solid var(--line);padding:18px;border-radius:17px}.tips h3{margin-top:0}.tips li{color:var(--muted);font-size:13px;line-height:1.65;margin:8px 0}.quiz-question{font-weight:700;margin:18px 0 12px}.option{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);margin:8px 0}.option.selected{border-color:var(--primary);background:var(--pale);color:var(--primary)}.option.correct{border-color:#21b585;background:#e9fff6}.option.wrong{border-color:#f06b6b;background:#fff0f0}.notice{padding:12px;border-radius:12px;background:#fff8e9;color:#8c5a11;font-size:13px;margin-top:13px}.resource{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);gap:12px}.resource:last-child{border-bottom:0}.resource p{margin:4px 0 0;color:var(--muted);font-size:12px}.small-btn{padding:8px 11px;font-size:12px}.empty-state{padding:26px;text-align:center;color:var(--muted)}.footer-note{color:#9aa2b7;font-size:12px;margin:24px 0}.mobile-menu{display:none}
+@media(max-width:1050px){.sidebar{width:215px}.stats{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}.tool-layout{grid-template-columns:1fr}.tips{display:none}}
+@media(max-width:700px){.app{display:block}.sidebar{width:100%;height:auto;padding:12px;display:block;border-right:0;border-bottom:1px solid var(--line)}.brand{margin-bottom:10px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px}.main{padding:17px}.topbar{align-items:flex-start}.hello h1{font-size:22px}.top-actions .secondary{display:none}.hero{padding:20px}.hero h2{font-size:20px}.hero-art{display:none}.stats{gap:9px}.stat{padding:13px}.stat h3{font-size:22px}.grid3,.two-col{grid-template-columns:1fr}.section-head{margin-top:20px}.avatar{width:35px;height:35px}}
+</style>
 </head>
-
 <body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">✦</div><span>StudyGenius <span style="color:var(--primary)">AI</span></span></div>
+ <div><div class="nav-label">WORKSPACE</div><nav class="nav">
+ <button class="active" data-page="dashboard">⌂ Dashboard</button>
+ <button data-page="summarizer">▤ PDF / Notes</button>
+ <button data-page="questions">✎ Question Generator</button>
+ <button data-page="doubt">✧ Doubt Solver</button>
+ <button data-page="quiz">◉ Smart Quiz</button>
+ <button data-page="planner">▦ Study Planner</button>
+ </nav></div>
+ <div><div class="nav-label">DISCOVER</div><nav class="nav">
+ <button data-page="resources">♧ Learning Resources</button>
+ <button data-page="progress">↗ My Progress</button>
+ </nav></div>
+ <div class="side-bottom"><strong>✨ Study smarter</strong><p>Break big goals into small daily wins. Keep learning consistently!</p><span class="pill">Student workspace</span></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div class="hello"><h1 id="greeting">Good evening, Student! 👋</h1><p>Ready to make today a productive study day?</p></div><div class="top-actions"><button class="secondary" onclick="showPage('planner')">＋ Add task</button><div class="avatar">S</div></div></header>
 
-    <div class="app">
-        <h2>My To-Do List</h2>
+<section class="page active" id="dashboard">
+ <div class="hero"><div><h2>Your learning journey starts here.</h2><p>Organize your notes, practice questions, and build confidence—one study session at a time.</p><button onclick="showPage('summarizer')">Explore study tools →</button></div><div class="hero-art">📚✨</div></div>
+ <div class="stats">
+ <div class="stat"><div class="stat-top">Study sessions <span class="stat-icon">⏱</span></div><h3 id="sessionsStat">0</h3><small>Keep your streak going</small></div>
+ <div class="stat"><div class="stat-top">Tasks completed <span class="stat-icon">✓</span></div><h3 id="tasksStat">0</h3><small>Small steps count</small></div>
+ <div class="stat"><div class="stat-top">Quiz score <span class="stat-icon">◎</span></div><h3 id="scoreStat">—</h3><small>Take a quiz to track</small></div>
+ <div class="stat"><div class="stat-top">Study goals <span class="stat-icon">♧</span></div><h3 id="goalsStat">0</h3><small>Tasks in your planner</small></div>
+ </div>
+ <div class="section-head"><div><h2>Study tools</h2><p>Your all-in-one learning toolkit</p></div></div>
+ <div class="grid3">
+ <div class="feature" onclick="showPage('summarizer')"><div class="ico">📄</div><h3>Notes Summarizer</h3><p>Turn long notes into concise key points.</p><span>Summarize notes →</span></div>
+ <div class="feature" onclick="showPage('questions')"><div class="ico">📝</div><h3>Question Generator</h3><p>Create exam-style questions from a topic.</p><span>Generate questions →</span></div>
+ <div class="feature" onclick="showPage('doubt')"><div class="ico">💡</div><h3>Doubt Solver</h3><p>Explore concepts with clear explanations.</p><span>Ask a doubt →</span></div>
+ <div class="feature" onclick="showPage('quiz')"><div class="ico">🎯</div><h3>Smart Quiz</h3><p>Test yourself with quick practice questions.</p><span>Start quiz →</span></div>
+ <div class="feature" onclick="showPage('planner')"><div class="ico">📅</div><h3>Study Planner</h3><p>Plan tasks and keep track of your goals.</p><span>Plan your day →</span></div>
+ <div class="feature" onclick="showPage('resources')"><div class="ico">🌐</div><h3>Learning Resources</h3><p>Explore helpful learning sites and courses.</p><span>Explore resources →</span></div>
+ </div>
+ <div class="section-head"><div><h2>Today's study plan</h2><p>Tasks from your planner</p></div><button class="secondary small-btn" onclick="showPage('planner')">View planner</button></div>
+ <div class="card" id="dashboardTasks"><div class="empty-state">No tasks yet. Add your first study task in the planner.</div></div>
+ <div class="footer-note">StudyGenius AI · Frontend demo workspace</div>
+</section>
 
-        <input type="text" id="task"
-               placeholder="Enter your task">
+<section class="page" id="summarizer">
+ <div class="section-head"><div><h2>Notes Summarizer 📄</h2><p>Paste your notes to create a quick study summary.</p></div></div>
+ <div class="tool-layout"><div class="workspace"><h3>Your notes</h3><p class="sub">Paste text from your lecture notes, textbook, or PDF.</p><textarea id="notesInput" placeholder="Paste your notes here…"></textarea><div class="input-row"><input id="notesFile" type="file" accept=".txt,.pdf,text/plain,application/pdf" class="input" style="max-width:100%"><span style="font-size:12px;color:var(--muted)">Upload a .txt or .pdf file, or paste notes above.</span></div><div class="input-row"><select id="summaryStyle" style="max-width:190px"><option value="bullets">Key points</option><option value="short">Short summary</option><option value="study">Study notes + terms</option></select><button onclick="summarizeNotes()">Summarize notes</button><button class="secondary" onclick="clearNotes()">Clear</button></div><div id="summaryOutput" class="output empty">Your summary will appear here. This demo uses an in-browser text organizer.</div></div><aside class="tips"><h3>Study tips</h3><ul><li>Use clear, well-structured notes.</li><li>Review key terms after summarizing.</li><li>Turn each key point into a question.</li></ul></aside></div>
+ <div class="notice">This feature sends your notes to your local FastAPI backend. It creates an extractive study summary; a true generative AI summary will require connecting an AI model/API later.</div>
+</section>
 
-        <button onclick="addTask()">Add</button>
+<section class="page" id="questions">
+ <div class="section-head"><div><h2>Question Generator ✎</h2><p>Prepare practice questions from your subject or topic.</p></div></div>
+ <div class="tool-layout"><div class="workspace"><h3>Question setup</h3><div class="input-row"><input class="input" id="qTopic" placeholder="Topic (e.g. DBMS normalization)"><select id="qType" style="max-width:190px"><option>Mixed questions</option><option>2-mark questions</option><option>5-mark questions</option><option>10-mark questions</option><option>MCQs</option></select></div><button onclick="generateQuestions()">Create practice set</button><div id="questionsOutput" class="output empty">Generated questions will appear here.</div></div><aside class="tips"><h3>Practice effectively</h3><ul><li>Answer without checking notes first.</li><li>Review gaps in your understanding.</li><li>Use the questions for active recall.</li></ul></aside></div>
+ <div class="notice">Demo output uses templates. Connect an AI model to generate topic-specific, accurate questions.</div>
+</section>
 
-        <ul id="list"></ul>
-    </div>
+<section class="page" id="doubt">
+ <div class="section-head"><div><h2>AI Doubt Solver 💡</h2><p>Ask a question and get a starter explanation.</p></div></div>
+ <div class="tool-layout"><div class="workspace"><h3>What are you curious about?</h3><textarea id="doubtInput" placeholder="Ask your doubt… (e.g. Explain the difference between BFS and DFS)"></textarea><div class="input-row"><select id="explainLevel" style="max-width:190px"><option>Beginner friendly</option><option>Exam answer</option><option>With an example</option></select><button onclick="solveDoubt()">Explain concept</button></div><div id="doubtOutput" class="output empty">Your explanation will appear here.</div></div><aside class="tips"><h3>Try asking</h3><ul><li>Explain a concept in simple words.</li><li>Give a real-world example.</li><li>Compare two related topics.</li><li>Summarize a definition for exams.</li></ul></aside></div>
+ <div class="notice">Demo limitation: answers are starter guidance, not live AI responses. For actual AI doubt-solving, connect a secure backend to an AI API. Do not place API keys in frontend code.</div>
+</section>
 
-    <script>
-        function addTask() {
-            var task = document.getElementById("task").value;
+<section class="page" id="quiz">
+ <div class="section-head"><div><h2>Smart Quiz 🎯</h2><p>Practice quick questions and check your score.</p></div><span class="pill">5 questions</span></div>
+ <div class="workspace"><div id="quizArea"></div><div class="input-row"><button id="quizNext" onclick="nextQuestion()">Next question →</button><button class="secondary" onclick="restartQuiz()">Restart</button></div><div id="quizFeedback" class="output empty">Choose an answer to begin.</div></div>
+</section>
 
-            if (task == "") {
-                alert("Please enter a task");
-            }
-            else {
-                var li = document.createElement("li");
+<section class="page" id="planner">
+ <div class="section-head"><div><h2>Study Planner 📅</h2><p>Organize your daily learning goals.</p></div></div>
+ <div class="workspace"><h3>Add a study task</h3><div class="input-row"><input class="input" id="taskInput" placeholder="e.g. Revise Unit 2 — Data Structures"><select id="taskSubject" style="max-width:170px"><option>ADSA</option><option>DBMS</option><option>Java</option><option>Cybersecurity</option><option>Web Development</option><option>Other</option></select><button onclick="addTask()">＋ Add task</button></div><div class="section-head"><h2>Your tasks</h2><span id="taskCount" class="pill">0 tasks</span></div><div id="taskList"><div class="empty-state">Your planner is empty. Add a task above.</div></div></div>
+</section>
 
-                li.innerHTML = task +
-                ' <button onclick="this.parentElement.remove()">Delete</button>';
+<section class="page" id="resources">
+ <div class="section-head"><div><h2>Learning Resources 🌐</h2><p>Useful free learning websites for students.</p></div></div>
+ <div class="workspace">
+ <div class="resource"><div><strong>freeCodeCamp</strong><p>Web development tutorials and certifications</p></div><a href="https://www.freecodecamp.org/" target="_blank" rel="noopener"><button class="small-btn">Visit ↗</button></a></div>
+ <div class="resource"><div><strong>Cisco Skills for All</strong><p>Networking and cybersecurity learning</p></div><a href="https://skillsforall.com/" target="_blank" rel="noopener"><button class="small-btn">Visit ↗</button></a></div>
+ <div class="resource"><div><strong>MDN Web Docs</strong><p>Reliable HTML, CSS, and JavaScript documentation</p></div><a href="https://developer.mozilla.org/" target="_blank" rel="noopener"><button class="small-btn">Visit ↗</button></a></div>
+ <div class="resource"><div><strong>Khan Academy</strong><p>Free learning in math, science, and more</p></div><a href="https://www.khanacademy.org/" target="_blank" rel="noopener"><button class="small-btn">Visit ↗</button></a></div>
+ <div class="resource"><div><strong>GeeksforGeeks</strong><p>Computer science concepts and coding practice</p></div><a href="https://www.geeksforgeeks.org/" target="_blank" rel="noopener"><button class="small-btn">Visit ↗</button></a></div>
+ <div class="resource"><div><strong>W3Schools</strong><p>Beginner-friendly web technology tutorials</p></div><a href="https://www.w3schools.com/" target="_blank" rel="noopener"><button class="small-btn">Visit ↗</button></a></div>
+ </div>
+</section>
 
-                document.getElementById("list").appendChild(li);
+<section class="page" id="progress">
+ <div class="section-head"><div><h2>My Progress ↗</h2><p>Your learning activity at a glance.</p></div></div>
+ <div class="stats"><div class="stat"><div class="stat-top">Study sessions</div><h3 id="progressSessions">0</h3></div><div class="stat"><div class="stat-top">Completed tasks</div><h3 id="progressTasks">0</h3></div><div class="stat"><div class="stat-top">Latest quiz score</div><h3 id="progressScore">—</h3></div><div class="stat"><div class="stat-top">Task completion</div><h3 id="progressPercent">0%</h3></div></div>
+ <div class="workspace"><h3>Progress overview</h3><p class="sub">Your task completion progress updates as you check off study goals.</p><div class="progress"><i id="progressBar" style="width:0%"></i></div><p id="progressMessage" style="color:var(--muted)">Add tasks to begin tracking your progress.</p><button onclick="showPage('planner')">Manage study tasks</button><button class="secondary" onclick="studySession()">＋ Log study session</button></div>
+</section>
+</main></div>
+<script>
+const pages=[...document.querySelectorAll('.page')];
+function showPage(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function summarizeNotes(){
+  const notes = document.getElementById('notesInput').value.trim();
+  const file = document.getElementById('notesFile').files[0];
+  const style = document.getElementById('summaryStyle').value;
+  const out = document.getElementById('summaryOutput');
 
-                document.getElementById("task").value = "";
-            }
-        }
-    </script>
+  if(!notes && !file){
+    out.className='output empty';
+    out.textContent='Please paste notes or choose a .txt/.pdf file first.';
+    return;
+  }
 
-</body>
-</html>
+  out.className='output';
+  out.textContent='Preparing your notes...';
+
+  try {
+    let response;
+    if(file){
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('style', style);
+      response = await fetch('https://myfirstproject-paf2.onrender.com/api/summarize-file', {
+        method:'POST',
+        body:formData
+      });
+    } else {
+      response = await fetch('https://myfirstproject-paf2.onrender.com/api/summarize', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({text:notes, style:style})
+      });
+    }
+
+    const data = await response.json();
+    if(!response.ok) throw new Error(data.detail || 'Could not summarize notes.');
+    out.className='output';
+    out.textContent=data.summary;
+    studySession();
+  } catch(error) {
+    out.className='output empty';
+    out.textContent='Connection error: '+error.message+
+      '\n\nCheck that your FastAPI server is running at https://myfirstproject-paf2.onrender.com.';
+  }
+}
+function clearNotes(){document.getElementById('notesInput').value='';document.getElementById('notesFile').value='';const o=document.getElementById('summaryOutput');o.className='output empty';o.textContent='Your summary will appear here.';}
+function generateQuestions(){const topic=document.getElementById('qTopic').value.trim(),type=document.getElementById('qType').value,out=document.getElementById('questionsOutput');if(!topic){out.className='output empty';out.textContent='Please enter a topic.';return;}let qs=type==='MCQs'?['What is the main purpose of '+topic+'?','Which statement best describes '+topic+'?','Choose one practical application of '+topic+'.','Which key concept is associated with '+topic+'.','Which of these is a benefit of '+topic+'?']:type==='2-mark questions'?['Define '+topic+'.','List two important features of '+topic+'.','State two applications of '+topic+'.','What is the main objective of '+topic+'?','Mention two advantages of '+topic+'.']:type==='5-mark questions'?['Explain the key concepts of '+topic+' with an example.','Discuss the features and applications of '+topic+'.','Describe the working principle of '+topic+'.','Explain the advantages and limitations of '+topic+'.','Differentiate related concepts in '+topic+'.']:type==='10-mark questions'?['Explain '+topic+' in detail with a neat example.','Discuss the architecture, working, and applications of '+topic+'.','Explain the advantages, disadvantages, and importance of '+topic+'.','Describe the different types or methods of '+topic+'.','Write a detailed note on '+topic+' with a conclusion.']:['Define '+topic+' and give an example.','Explain the main features of '+topic+'.','Discuss the advantages and disadvantages of '+topic+'.','Describe one real-world application of '+topic+'.','Write a short note on the importance of '+topic+'.'];out.className='output';out.textContent=qs.map((q,i)=>(i+1)+'. '+q).join('\\n\\n');studySession();}
+function solveDoubt(){const q=document.getElementById('doubtInput').value.trim(),level=document.getElementById('explainLevel').value,out=document.getElementById('doubtOutput');if(!q){out.className='output empty';out.textContent='Type your doubt first.';return;}out.className='output';out.textContent='Here is a way to approach your question:\\n\\n1. Identify the key term or concept in: “'+q+'”\\n2. Start with its definition in simple words.\\n3. Break the concept into smaller steps.\\n4. Add a small example or diagram.\\n5. Summarize the main point in one sentence.\\n\\nExplanation style: '+level+'\\n\\nFor a precise answer, connect this feature to an AI backend. This frontend demo does not call a live AI model.';studySession();}
+const quizData=[
+{q:'Which language is used to structure web pages?',opts:['CSS','HTML','Python','SQL'],a:1,ex:'HTML defines the structure and content of a web page.'},
+{q:'Which data structure follows FIFO?',opts:['Stack','Tree','Queue','Graph'],a:2,ex:'A queue follows First In, First Out (FIFO).'},
+{q:'What does CSS mainly control?',opts:['Page styling','Database queries','Server logic','File storage'],a:0,ex:'CSS controls visual presentation, including colors, spacing, and layout.'},
+{q:'Which SQL command retrieves data?',opts:['UPDATE','SELECT','DELETE','INSERT'],a:1,ex:'SELECT retrieves records from a database.'},
+{q:'Which is a common cybersecurity principle?',opts:['Share passwords','Least privilege','Disable updates','Reuse passwords'],a:1,ex:'Least privilege grants only the permissions needed to perform a task.'}
+];let qi=0,chosen=null,score=0,answered=0;
+function renderQuiz(){const area=document.getElementById('quizArea');if(qi>=quizData.length){area.innerHTML='<h2>Quiz complete! 🎉</h2><p>You scored <strong>'+score+' / '+quizData.length+'</strong>.</p><p>Review the explanations and try again.</p>';document.getElementById('quizFeedback').textContent='Final score: '+score+'/'+quizData.length;document.getElementById('quizNext').textContent='Quiz completed';document.getElementById('quizNext').disabled=true;updateStats();return;}const q=quizData[qi];area.innerHTML='<span class="pill">Question '+(qi+1)+' of '+quizData.length+'</span><div class="quiz-question">'+safe(q.q)+'</div>'+q.opts.map((o,i)=>'<button class="option '+(chosen===i?'selected':'')+'" onclick="chooseOption('+i+')" '+(chosen!==null?'disabled':'')+'>'+String.fromCharCode(65+i)+'. '+safe(o)+'</button>').join('');document.getElementById('quizNext').textContent=qi===quizData.length-1?'See results →':'Next question →';}
+function chooseOption(i){if(chosen!==null)return;chosen=i;answered++;if(i===quizData[qi].a)score++;renderQuiz();const f=document.getElementById('quizFeedback');f.className='output';f.textContent=(i===quizData[qi].a?'Correct! ✓ ':'Not quite. ')+quizData[qi].ex;updateStats();}
+function nextQuestion(){if(chosen===null&&qi<quizData.length){document.getElementById('quizFeedback').textContent='Please choose an answer first.';return;}qi++;chosen=null;renderQuiz();}
+function restartQuiz(){qi=0;chosen=null;score=0;answered=0;document.getElementById('quizNext').disabled=false;document.getElementById('quizFeedback').className='output empty';document.getElementById('quizFeedback').textContent='Choose an answer to begin.';renderQuiz();updateStats();}
+let tasks=[],sessions=0,lastScore=null;
+function addTask(){const input=document.getElementById('taskInput'),title=input.value.trim();if(!title)return;tasks.push({title,subject:document.getElementById('taskSubject').value,done:false});input.value='';renderTasks();updateStats();}
+function toggleTask(i){tasks[i].done=!tasks[i].done;renderTasks();updateStats();}
+function removeTask(i){tasks.splice(i,1);renderTasks();updateStats();}
+function renderTasks(){const list=document.getElementById('taskList');document.getElementById('taskCount').textContent=tasks.length+' task'+(tasks.length===1?'':'s');if(!tasks.length){list.innerHTML='<div class="empty-state">Your planner is empty. Add a task above.</div>';document.getElementById('dashboardTasks').innerHTML='<div class="empty-state">No tasks yet. Add your first study task in the planner.</div>';return;}list.innerHTML=tasks.map((t,i)=>'<div class="task"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+i+')"><div><strong style="'+(t.done?'text-decoration:line-through;color:#8b94aa':'')+'">'+safe(t.title)+'</strong><small>'+safe(t.subject)+'</small></div><button class="secondary small-btn" onclick="removeTask('+i+')">Remove</button></div>').join('');document.getElementById('dashboardTasks').innerHTML=tasks.slice(0,4).map((t,i)=>'<div class="task"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+i+')"><div><strong>'+safe(t.title)+'</strong><small>'+safe(t.subject)+'</small></div><span class="pill">'+(t.done?'Done':'To do')+'</span></div>').join('');}
+function studySession(){sessions++;updateStats();}
+function updateStats(){const done=tasks.filter(t=>t.done).length,percent=tasks.length?Math.round(done/tasks.length*100):0;document.getElementById('sessionsStat').textContent=sessions;document.getElementById('tasksStat').textContent=done;document.getElementById('scoreStat').textContent=answered?Math.round(score/answered*100)+'%':'—';document.getElementById('goalsStat').textContent=tasks.length;document.getElementById('progressSessions').textContent=sessions;document.getElementById('progressTasks').textContent=done;document.getElementById('progressScore').textContent=answered?score+'/'+answered:'—';document.getElementById('progressPercent').textContent=percent+'%';document.getElementById('progressBar').style.width=percent+'%';document.getElementById('progressMessage').textContent=tasks.length?done+' of '+tasks.length+' tasks completed. '+(percent===100?'Great work! All goals completed.':'Keep going—you are making progress!'):'Add tasks to begin tracking your progress.';}
+const hour=new Date().getHours();document.getElementById('greeting').textContent=(hour<12?'Good morning':hour<18?'Good afternoon':'Good evening')+', Student! 👋';renderQuiz();renderTasks();updateStats();
+</script>
+</body></html>
