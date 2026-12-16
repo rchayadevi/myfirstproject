@@ -1,14 +1,40 @@
 
+import os
+import io
+import re
+from collections import Counter
+
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from collections import Counter
-import re
-import io
+
+from sqlalchemy import create_engine, text
+from sqlalchemy.exc import SQLAlchemyError
 
 app = FastAPI(title="StudyGenius AI API")
 
-# Allow frontend connections
+# ---------------- DATABASE CONNECTION ----------------
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+engine = None
+
+if DATABASE_URL:
+    if DATABASE_URL.startswith("postgresql://"):
+        DATABASE_URL = DATABASE_URL.replace(
+            "postgresql://",
+            "postgresql+psycopg2://",
+            1
+        )
+
+    engine = create_engine(
+        DATABASE_URL,
+        pool_pre_ping=True
+    )
+
+
+# ---------------- CORS ----------------
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -21,10 +47,39 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+# ---------------- DATABASE TABLE ----------------
+
+def create_tables():
+    if engine is None:
+        return
+
+    with engine.begin() as connection:
+        connection.execute(text("""
+            CREATE TABLE IF NOT EXISTS notes (
+                id SERIAL PRIMARY KEY,
+                title VARCHAR(255),
+                content TEXT NOT NULL,
+                summary TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """))
+
+
+@app.on_event("startup")
+def startup():
+    if engine:
+        create_tables()
+
+
+# ---------------- REQUEST MODEL ----------------
+
 class NotesRequest(BaseModel):
     text: str
     style: str = "bullets"
 
+
+# ---------------- SUMMARY LOGIC ----------------
 
 STOP_WORDS = {
     "the", "and", "for", "that", "with", "this", "from",
@@ -41,10 +96,10 @@ STOP_WORDS = {
 }
 
 
-def make_summary(text: str, style: str) -> str:
-    text = text.strip()
+def make_summary(text_content: str, style: str) -> str:
+    text_content = text_content.strip()
 
-    if not text:
+    if not text_content:
         raise HTTPException(
             status_code=400,
             detail="Please provide some notes."
@@ -52,11 +107,14 @@ def make_summary(text: str, style: str) -> str:
 
     sentences = [
         s.strip()
-        for s in re.split(r"(?<=[.!?])\s+|\n+", text)
+        for s in re.split(r"(?<=[.!?])\s+|\n+", text_content)
         if s.strip()
     ]
 
-    words = re.findall(r"[A-Za-z][A-Za-z'-]*", text.lower())
+    words = re.findall(
+        r"[A-Za-z][A-Za-z'-]*",
+        text_content.lower()
+    )
 
     frequencies = Counter(
         w for w in words
@@ -96,7 +154,9 @@ def make_summary(text: str, style: str) -> str:
         return "SHORT SUMMARY\n\n" + " ".join(selected)
 
     if style == "study":
-        terms = [word for word, _ in frequencies.most_common(10)]
+        terms = [
+            word for word, _ in frequencies.most_common(10)
+        ]
 
         return (
             "STUDY NOTES\n\n"
@@ -110,9 +170,14 @@ def make_summary(text: str, style: str) -> str:
 
     return (
         "KEY POINTS\n\n"
-        + "\n".join(f"• {sentence}" for sentence in selected)
+        + "\n".join(
+            f"• {sentence}"
+            for sentence in selected
+        )
     )
 
+
+# ---------------- HOME AND HEALTH ----------------
 
 @app.get("/")
 def home():
@@ -129,12 +194,60 @@ def health():
     }
 
 
+@app.get("/api/db-health")
+def database_health():
+    if engine is None:
+        raise HTTPException(
+            status_code=500,
+            detail="DATABASE_URL is not configured."
+        )
+
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+
+        return {
+            "status": "success",
+            "message": "Supabase database connected successfully!"
+        }
+
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=500,
+            detail="Database connection failed. Check Render logs and DATABASE_URL."
+        )
+
+
+# ---------------- NOTES SUMMARIZER ----------------
+
 @app.post("/api/summarize")
 def summarize(request: NotesRequest):
-    return {
-        "summary": make_summary(request.text, request.style)
-    }
+    summary = make_summary(request.text, request.style)
 
+    if engine:
+        try:
+            with engine.begin() as connection:
+                connection.execute(
+                    text("""
+                        INSERT INTO notes (title, content, summary)
+                        VALUES (:title, :content, :summary)
+                    """),
+                    {
+                        "title": "Text Notes",
+                        "content": request.text,
+                        "summary": summary
+                    }
+                )
+        except SQLAlchemyError:
+            raise HTTPException(
+                status_code=500,
+                detail="Could not save notes to database."
+            )
+
+    return {"summary": summary}
+
+
+# ---------------- FILE SUMMARIZER ----------------
 
 @app.post("/api/summarize-file")
 async def summarize_file(
@@ -145,22 +258,20 @@ async def summarize_file(
     content = await file.read()
 
     if filename.endswith(".txt"):
-        text = content.decode("utf-8-sig", errors="replace")
+        text_content = content.decode(
+            "utf-8-sig",
+            errors="replace"
+        )
 
     elif filename.endswith(".pdf"):
         try:
             from pypdf import PdfReader
 
             reader = PdfReader(io.BytesIO(content))
-            text = "\n".join(
+
+            text_content = "\n".join(
                 page.extract_text() or ""
                 for page in reader.pages
-            )
-
-        except ImportError:
-            raise HTTPException(
-                status_code=500,
-                detail="PDF support is not installed. Install pypdf."
             )
 
         except Exception:
@@ -175,12 +286,32 @@ async def summarize_file(
             detail="Please upload a .txt or .pdf file."
         )
 
-    if not text.strip():
+    if not text_content.strip():
         raise HTTPException(
             status_code=400,
             detail="The file contains no extractable text."
         )
 
-    return {
-        "summary": make_summary(text, style)
-    }
+    summary = make_summary(text_content, style)
+
+    if engine:
+        try:
+            with engine.begin() as connection:
+                connection.execute(
+                    text("""
+                        INSERT INTO notes (title, content, summary)
+                        VALUES (:title, :content, :summary)
+                    """),
+                    {
+                        "title": file.filename or "Uploaded File",
+                        "content": text_content,
+                        "summary": summary
+                    }
+                )
+        except SQLAlchemyError:
+            raise HTTPException(
+                status_code=500,
+                detail="Could not save file notes to database."
+            )
+
+    return {"summary": summary}
