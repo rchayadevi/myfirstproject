@@ -2,6 +2,7 @@
 import os
 import io
 import re
+import time
 from collections import Counter
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
@@ -44,7 +45,7 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 GEMINI_MODEL = os.getenv(
     "GEMINI_MODEL",
-    "gemini-flash-latest"
+    "gemini-3.5-flash-lite"
 )
 
 
@@ -117,54 +118,75 @@ def solve_doubt(request: DoubtRequest):
             detail="Gemini API key is not configured."
         )
 
-    try:
-        client = genai.Client(
-            api_key=GEMINI_API_KEY
-        )
+    client = genai.Client(api_key=GEMINI_API_KEY)
 
-        response = client.models.generate_content(
-            model=GEMINI_MODEL,
-            contents=question,
-            config=types.GenerateContentConfig(
-                system_instruction=(
-                    "You are StudyGenius AI, a friendly student tutor. "
-                    "Explain answers in simple beginner-friendly English. "
-                    "Use headings, bullet points and examples. "
-                    "Give clear explanations useful for college students "
-                    "and semester examinations."
-                ),
-                temperature=0.5,
-                max_output_tokens=1500
+    # Retry temporary Gemini errors up to 3 times.
+    for attempt in range(1, 4):
+        try:
+            print(f"Gemini attempt {attempt}/3 using model {GEMINI_MODEL}")
+
+            response = client.models.generate_content(
+                model=GEMINI_MODEL,
+                contents=question,
+                config=types.GenerateContentConfig(
+                    system_instruction=(
+                        "You are StudyGenius AI, a friendly student tutor. "
+                        "Explain answers in simple beginner-friendly English. "
+                        "Use headings, bullet points and examples. "
+                        "Give clear explanations useful for college students "
+                        "and semester examinations."
+                    ),
+                    temperature=0.5,
+                    max_output_tokens=1500
+                )
             )
-        )
 
-        answer = response.text
+            answer = response.text
 
-        if not answer:
+            if not answer:
+                raise HTTPException(
+                    status_code=502,
+                    detail="AI did not generate an answer. Please try again."
+                )
+
+            return {
+                "status": "success",
+                "question": question,
+                "answer": answer
+            }
+
+        except HTTPException:
+            raise
+
+        except Exception as error:
+            error_text = str(error).upper()
+            transient_error = any(
+                marker in error_text
+                for marker in (
+                    "429", "500", "502", "503", "504",
+                    "UNAVAILABLE", "RESOURCE_EXHAUSTED",
+                    "INTERNAL", "DEADLINE_EXCEEDED"
+                )
+            )
+
+            print(f"Gemini attempt {attempt}/3 failed: {error}")
+
+            if transient_error and attempt < 3:
+                wait_seconds = attempt * 2
+                print(f"Gemini is temporarily busy. Retrying in {wait_seconds} seconds...")
+                time.sleep(wait_seconds)
+                continue
+
+            if transient_error:
+                raise HTTPException(
+                    status_code=503,
+                    detail="Gemini is temporarily busy. Please wait a little and try again."
+                )
+
             raise HTTPException(
                 status_code=502,
-                detail="AI did not generate an answer. Please try again."
+                detail="Gemini AI service error. Check the API key, model access and Render logs."
             )
-
-        return {
-            "status": "success",
-            "question": question,
-            "answer": answer
-        }
-
-    except HTTPException:
-        raise
-
-    except Exception as error:
-        print("Gemini API error:", str(error))
-
-        raise HTTPException(
-            status_code=502,
-            detail=(
-                "Gemini AI service error. "
-                "Please check API key, model access and Render logs."
-            )
-        )
 
 
 # ---------------- SUMMARY LOGIC ----------------
