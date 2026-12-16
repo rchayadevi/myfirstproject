@@ -11,7 +11,12 @@ from pydantic import BaseModel
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
+from google import genai
+from google.genai import types
+
+
 app = FastAPI(title="StudyGenius AI API")
+
 
 # ---------------- DATABASE CONNECTION ----------------
 
@@ -31,6 +36,16 @@ if DATABASE_URL:
         DATABASE_URL,
         pool_pre_ping=True
     )
+
+
+# ---------------- GEMINI AI CONFIGURATION ----------------
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
+GEMINI_MODEL = os.getenv(
+    "GEMINI_MODEL",
+    "gemini-flash-latest"
+)
 
 
 # ---------------- CORS ----------------
@@ -72,11 +87,84 @@ def startup():
         create_tables()
 
 
-# ---------------- REQUEST MODEL ----------------
+# ---------------- REQUEST MODELS ----------------
 
 class NotesRequest(BaseModel):
     text: str
     style: str = "bullets"
+
+
+class DoubtRequest(BaseModel):
+    question: str
+
+
+# ---------------- AI DOUBT SOLVER ----------------
+
+@app.post("/api/doubt")
+def solve_doubt(request: DoubtRequest):
+
+    question = request.question.strip()
+
+    if not question:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter your question."
+        )
+
+    if not GEMINI_API_KEY:
+        raise HTTPException(
+            status_code=500,
+            detail="Gemini API key is not configured."
+        )
+
+    try:
+        client = genai.Client(
+            api_key=GEMINI_API_KEY
+        )
+
+        response = client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=question,
+            config=types.GenerateContentConfig(
+                system_instruction=(
+                    "You are StudyGenius AI, a friendly student tutor. "
+                    "Explain answers in simple beginner-friendly English. "
+                    "Use headings, bullet points and examples. "
+                    "Give clear explanations useful for college students "
+                    "and semester examinations."
+                ),
+                temperature=0.5,
+                max_output_tokens=1500
+            )
+        )
+
+        answer = response.text
+
+        if not answer:
+            raise HTTPException(
+                status_code=502,
+                detail="AI did not generate an answer. Please try again."
+            )
+
+        return {
+            "status": "success",
+            "question": question,
+            "answer": answer
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        print("Gemini API error:", str(error))
+
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "Gemini AI service error. "
+                "Please check API key, model access and Render logs."
+            )
+        )
 
 
 # ---------------- SUMMARY LOGIC ----------------
@@ -97,6 +185,7 @@ STOP_WORDS = {
 
 
 def make_summary(text_content: str, style: str) -> str:
+
     text_content = text_content.strip()
 
     if not text_content:
@@ -124,6 +213,7 @@ def make_summary(text_content: str, style: str) -> str:
     scored = []
 
     for index, sentence in enumerate(sentences):
+
         sentence_words = re.findall(
             r"[A-Za-z][A-Za-z'-]*",
             sentence.lower()
@@ -136,6 +226,7 @@ def make_summary(text_content: str, style: str) -> str:
         )
 
         score = score / max(len(sentence_words), 1)
+
         scored.append((score, index, sentence))
 
     count = max(
@@ -154,8 +245,10 @@ def make_summary(text_content: str, style: str) -> str:
         return "SHORT SUMMARY\n\n" + " ".join(selected)
 
     if style == "study":
+
         terms = [
-            word for word, _ in frequencies.most_common(10)
+            word for word, _
+            in frequencies.most_common(10)
         ]
 
         return (
@@ -165,7 +258,10 @@ def make_summary(text_content: str, style: str) -> str:
                 for i, sentence in enumerate(selected, 1)
             )
             + "\n\nKEY TERMS\n"
-            + (", ".join(terms) if terms else "No key terms detected.")
+            + (
+                ", ".join(terms)
+                if terms else "No key terms detected."
+            )
         )
 
     return (
@@ -194,8 +290,11 @@ def health():
     }
 
 
+# ---------------- DATABASE HEALTH ----------------
+
 @app.get("/api/db-health")
 def database_health():
+
     if engine is None:
         raise HTTPException(
             status_code=500,
@@ -222,11 +321,16 @@ def database_health():
 
 @app.post("/api/summarize")
 def summarize(request: NotesRequest):
-    summary = make_summary(request.text, request.style)
+
+    summary = make_summary(
+        request.text,
+        request.style
+    )
 
     if engine:
         try:
             with engine.begin() as connection:
+
                 connection.execute(
                     text("""
                         INSERT INTO notes (title, content, summary)
@@ -238,13 +342,16 @@ def summarize(request: NotesRequest):
                         "summary": summary
                     }
                 )
+
         except SQLAlchemyError:
             raise HTTPException(
                 status_code=500,
                 detail="Could not save notes to database."
             )
 
-    return {"summary": summary}
+    return {
+        "summary": summary
+    }
 
 
 # ---------------- FILE SUMMARIZER ----------------
@@ -254,20 +361,26 @@ async def summarize_file(
     file: UploadFile = File(...),
     style: str = Form("bullets")
 ):
+
     filename = (file.filename or "").lower()
+
     content = await file.read()
 
     if filename.endswith(".txt"):
+
         text_content = content.decode(
             "utf-8-sig",
             errors="replace"
         )
 
     elif filename.endswith(".pdf"):
+
         try:
             from pypdf import PdfReader
 
-            reader = PdfReader(io.BytesIO(content))
+            reader = PdfReader(
+                io.BytesIO(content)
+            )
 
             text_content = "\n".join(
                 page.extract_text() or ""
@@ -281,22 +394,28 @@ async def summarize_file(
             )
 
     else:
+
         raise HTTPException(
             status_code=400,
             detail="Please upload a .txt or .pdf file."
         )
 
     if not text_content.strip():
+
         raise HTTPException(
             status_code=400,
             detail="The file contains no extractable text."
         )
 
-    summary = make_summary(text_content, style)
+    summary = make_summary(
+        text_content,
+        style
+    )
 
     if engine:
         try:
             with engine.begin() as connection:
+
                 connection.execute(
                     text("""
                         INSERT INTO notes (title, content, summary)
@@ -308,10 +427,13 @@ async def summarize_file(
                         "summary": summary
                     }
                 )
+
         except SQLAlchemyError:
             raise HTTPException(
                 status_code=500,
                 detail="Could not save file notes to database."
             )
 
-    return {"summary": summary}
+    return {
+        "summary": summary
+    }
