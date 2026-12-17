@@ -314,7 +314,6 @@ button:active{transform:translateY(1px)}
 </div>
 </section>
 
-<!-- ADMIN DASHBOARD PAGE -->
 <section class="page" id="admin">
 <div class="section-head">
 <div><h2>Admin Dashboard ⚙</h2><p>All activities saved by students using StudyGenius AI.</p></div>
@@ -346,6 +345,8 @@ button:active{transform:translateY(1px)}
 </div>
 
 <script>
+'use strict';
+
 const API_BASE = 'https://myfirstproject-paf2.onrender.com';
 
 function getStudentId() {
@@ -371,10 +372,12 @@ async function saveStudentTask(type, input, output) {
         output_text: String(output || '')
       })
     });
+
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
       throw new Error(data.detail || 'Could not save activity');
     }
+
     return true;
   } catch(error) {
     console.warn('Activity was not saved:', error.message);
@@ -386,12 +389,16 @@ const pages = [...document.querySelectorAll('.page')];
 
 function showPage(id) {
   pages.forEach(p => p.classList.toggle('active', p.id === id));
+
   document.querySelectorAll('.nav button').forEach(b =>
     b.classList.toggle('active', b.dataset.page === id)
   );
+
   window.scrollTo({top:0,behavior:'smooth'});
 
-  if (id === 'admin') loadAdminData();
+  if (id === 'admin') {
+    loadAdminData();
+  }
 }
 
 document.querySelectorAll('.nav button').forEach(b =>
@@ -399,7 +406,11 @@ document.querySelectorAll('.nav button').forEach(b =>
 );
 
 const safe = s => String(s ?? '').replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
 }[c]));
 
 /* ADMIN DASHBOARD */
@@ -422,8 +433,13 @@ async function loadAdminData() {
 
     adminTasks = Array.isArray(data.tasks) ? data.tasks : [];
 
-    const studentIds = new Set(adminTasks.map(t => t.student_id).filter(Boolean));
-    const types = new Set(adminTasks.map(t => t.task_type).filter(Boolean));
+    const studentIds = new Set(
+      adminTasks.map(t => t.student_id).filter(Boolean)
+    );
+
+    const types = new Set(
+      adminTasks.map(t => t.task_type).filter(Boolean)
+    );
 
     document.getElementById('adminTotal').textContent = adminTasks.length;
     document.getElementById('adminStudents').textContent = studentIds.size;
@@ -431,7 +447,7 @@ async function loadAdminData() {
 
     document.getElementById('adminLatest').textContent =
       adminTasks.length && adminTasks[0].created_at
-        ? new Date(adminTasks[0].created_at).toLocaleDateString()
+        ? new Date(adminTasks[0].created_at).toLocaleString()
         : '—';
 
     status.textContent = adminTasks.length
@@ -441,24 +457,36 @@ async function loadAdminData() {
     renderAdminTasks();
 
   } catch(error) {
-    status.textContent = 'Unable to load activities: ' + error.message +
+    status.textContent =
+      'Unable to load activities: ' + error.message +
       '. Please check your internet connection and try again.';
   }
 }
 
 function renderAdminTasks() {
   const list = document.getElementById('adminActivityList');
-  const search = document.getElementById('adminSearch').value.toLowerCase().trim();
+  const searchBox = document.getElementById('adminSearch');
+
+  if (!list || !searchBox) return;
+
+  const search = searchBox.value.toLowerCase().trim();
 
   const filtered = adminTasks.filter(t => {
     const content = [
-      t.student_id, t.task_type, t.input_text, t.output_text, t.created_at, t.id
+      t.student_id,
+      t.task_type,
+      t.input_text,
+      t.output_text,
+      t.created_at,
+      t.id
     ].join(' ').toLowerCase();
+
     return content.includes(search);
   });
 
   if (!filtered.length) {
-    list.innerHTML = '<div class="empty-state">No matching activity records found.</div>';
+    list.innerHTML =
+      '<div class="empty-state">No matching activity records found.</div>';
     return;
   }
 
@@ -474,7 +502,8 @@ function renderAdminTasks() {
           <span class="pill">Activity #${safe(t.id)}</span>
         </div>
         <div class="activity-meta">
-          <strong>Student/browser ID:</strong> ${safe(t.student_id || 'Not available')}<br>
+          <strong>Student/browser ID:</strong>
+          ${safe(t.student_id || 'Not available')}<br>
           <strong>Date:</strong> ${safe(date)}
         </div>
         <div class="activity-label">INPUT / TASK</div>
@@ -508,8 +537,10 @@ async function summarizeNotes() {
       const formData = new FormData();
       formData.append('file', file);
       formData.append('style', style);
+
       response = await fetch(API_BASE + '/api/summarize-file', {
-        method:'POST', body:formData
+        method:'POST',
+        body:formData
       });
     } else {
       response = await fetch(API_BASE + '/api/summarize', {
@@ -520,11 +551,20 @@ async function summarizeNotes() {
     }
 
     const data = await response.json();
-    if (!response.ok) throw new Error(data.detail || 'Could not summarize notes.');
+
+    if (!response.ok) {
+      throw new Error(data.detail || 'Could not summarize notes.');
+    }
 
     out.className = 'output';
     out.textContent = data.summary;
-    await saveStudentTask('Notes Summary', file ? 'Uploaded file: ' + file.name : notes, data.summary);
+
+    await saveStudentTask(
+      'Notes Summary',
+      file ? 'Uploaded file: ' + file.name : notes,
+      data.summary
+    );
+
     studySession();
 
   } catch(error) {
@@ -536,6 +576,7 @@ async function summarizeNotes() {
 function clearNotes() {
   document.getElementById('notesInput').value = '';
   document.getElementById('notesFile').value = '';
+
   const o = document.getElementById('summaryOutput');
   o.className = 'output empty';
   o.textContent = 'Your summary will appear here.';
@@ -562,17 +603,36 @@ async function generateQuestions() {
   try {
     const response = await fetch(API_BASE + '/api/generate-questions', {
       method:'POST',
-      headers:{'Content-Type':'application/json','accept':'application/json'},
+      headers:{
+        'Content-Type':'application/json',
+        'accept':'application/json'
+      },
       body:JSON.stringify({topic:topic,question_type:type})
     });
 
     const data = await response.json();
-    if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Question generation failed.');
-    if (!data.questions) throw new Error('No questions were received from the AI.');
+
+    if (!response.ok) {
+      throw new Error(
+        typeof data.detail === 'string'
+          ? data.detail
+          : 'Question generation failed.'
+      );
+    }
+
+    if (!data.questions) {
+      throw new Error('No questions were received from the AI.');
+    }
 
     out.className = 'output';
     out.textContent = data.questions;
-    await saveStudentTask('Question Generator', 'Topic: ' + topic + ' | Type: ' + type, data.questions);
+
+    await saveStudentTask(
+      'Question Generator',
+      'Topic: ' + topic + ' | Type: ' + type,
+      data.questions
+    );
+
     studySession();
 
   } catch(error) {
@@ -605,7 +665,10 @@ async function solveDoubt() {
   try {
     const response = await fetch(API_BASE + '/api/doubt', {
       method:'POST',
-      headers:{'Content-Type':'application/json','accept':'application/json'},
+      headers:{
+        'Content-Type':'application/json',
+        'accept':'application/json'
+      },
       body:JSON.stringify({
         question:q + '\n\nExplanation style: ' + level +
         '. Give a clear answer with headings, points and simple examples.'
@@ -613,17 +676,30 @@ async function solveDoubt() {
     });
 
     const data = await response.json();
-    if (!response.ok) throw new Error(data.detail || 'AI service error. Please try again.');
-    if (!data.answer) throw new Error('No answer received from AI.');
+
+    if (!response.ok) {
+      throw new Error(data.detail || 'AI service error. Please try again.');
+    }
+
+    if (!data.answer) {
+      throw new Error('No answer received from AI.');
+    }
 
     out.className = 'output';
     out.textContent = data.answer;
-    await saveStudentTask('Doubt Solver', 'Question: ' + q + ' | Explanation style: ' + level, data.answer);
+
+    await saveStudentTask(
+      'Doubt Solver',
+      'Question: ' + q + ' | Explanation style: ' + level,
+      data.answer
+    );
+
     studySession();
 
   } catch(error) {
     out.className = 'output empty';
-    out.textContent = 'Unable to connect to StudyGenius AI: ' + error.message +
+    out.textContent =
+      'Unable to connect to StudyGenius AI: ' + error.message +
       '\n\nPlease try again in a moment.';
   } finally {
     button.disabled = false;
@@ -659,149 +735,254 @@ function getRandomQuizSet() {
   return [...quizBank].sort(() => Math.random() - 0.5).slice(0,5);
 }
 
-let quizData=getRandomQuizSet();
-let qi=0,chosen=null,score=0,answered=0;
-let quizSaved=false;
+let quizData = getRandomQuizSet();
+let qi = 0;
+let chosen = null;
+let score = 0;
+let answered = 0;
+let quizSaved = false;
 
 function renderQuiz() {
-  const area=document.getElementById('quizArea');
+  const area = document.getElementById('quizArea');
 
-  if(qi>=quizData.length) {
-    area.innerHTML='<h2>Quiz complete! 🎉</h2><p>You scored <strong>'+score+' / '+quizData.length+'</strong>.</p>';
-    document.getElementById('quizFeedback').textContent='Final score: '+score+'/'+quizData.length;
-    document.getElementById('quizNext').textContent='Quiz completed';
-    document.getElementById('quizNext').disabled=true;
+  if (qi >= quizData.length) {
+    area.innerHTML =
+      '<h2>Quiz complete! 🎉</h2><p>You scored <strong>' +
+      score + ' / ' + quizData.length + '</strong>.</p>';
 
-    if(!quizSaved) {
-      quizSaved=true;
-      saveStudentTask('Smart Quiz','Completed '+quizData.length+' questions,
-        'Score: '+score+'/'+quizData.length+' ('+Math.round(score/quizData.length*100)+'%)');
+    document.getElementById('quizFeedback').textContent =
+      'Final score: ' + score + '/' + quizData.length;
+
+    document.getElementById('quizNext').textContent = 'Quiz completed';
+    document.getElementById('quizNext').disabled = true;
+
+    if (!quizSaved) {
+      quizSaved = true;
+
+      saveStudentTask(
+        'Smart Quiz',
+        'Completed ' + quizData.length + ' questions',
+        'Score: ' + score + '/' + quizData.length + ' (' +
+        Math.round(score / quizData.length * 100) + '%)'
+      );
     }
+
     updateStats();
     return;
   }
 
-  const q=quizData[qi];
-  area.innerHTML='<span class="pill">Question '+(qi+1)+' of '+quizData.length+'</span><div class="quiz-question">'+safe(q.q)+'</div>'+
-    q.opts.map((o,i)=>
-      '<button class="option '+(chosen===i?'selected':'')+'" onclick="chooseOption('+i+')" '+(chosen!==null?'disabled':'')+'>'+String.fromCharCode(65+i)+'. '+safe(o)+'</button>'
+  const q = quizData[qi];
+
+  area.innerHTML =
+    '<span class="pill">Question ' + (qi+1) + ' of ' +
+    quizData.length + '</span><div class="quiz-question">' +
+    safe(q.q) + '</div>' +
+    q.opts.map((o,i) =>
+      '<button class="option ' + (chosen===i?'selected':'') +
+      '" onclick="chooseOption(' + i + ')" ' +
+      (chosen!==null?'disabled':'') + '>' +
+      String.fromCharCode(65+i) + '. ' + safe(o) + '</button>'
     ).join('');
 
-  document.getElementById('quizNext').textContent=qi===quizData.length-1?'See results →':'Next question →';
+  document.getElementById('quizNext').textContent =
+    qi === quizData.length-1 ? 'See results →' : 'Next question →';
 }
 
 function chooseOption(i) {
-  if(chosen!==null)return;
-  chosen=i;
+  if (chosen !== null) return;
+
+  chosen = i;
   answered++;
-  if(i===quizData[qi].a)score++;
+
+  if (i === quizData[qi].a) {
+    score++;
+  }
+
+  const explanation = quizData[qi].ex;
+  const isCorrect = i === quizData[qi].a;
+
   renderQuiz();
-  const f=document.getElementById('quizFeedback');
-  f.className='output';
-  f.textContent=(i===quizData[qi].a?'Correct! ✓ ':'Not quite. ')+quizData[qi].ex;
+
+  const f = document.getElementById('quizFeedback');
+  f.className = 'output';
+  f.textContent = (isCorrect ? 'Correct! ✓ ' : 'Not quite. ') + explanation;
+
   updateStats();
 }
 
 function nextQuestion() {
-  if(chosen===null && qi<quizData.length) {
-    document.getElementById('quizFeedback').textContent='Please choose an answer first.';
+  if (chosen === null && qi < quizData.length) {
+    document.getElementById('quizFeedback').textContent =
+      'Please choose an answer first.';
     return;
   }
+
   qi++;
-  chosen=null;
+  chosen = null;
   renderQuiz();
 }
 
 function restartQuiz() {
-  quizData=getRandomQuizSet();
-  qi=0;chosen=null;score=0;answered=0;quizSaved=false;
-  document.getElementById('quizNext').disabled=false;
-  document.getElementById('quizFeedback').className='output empty';
-  document.getElementById('quizFeedback').textContent='Choose an answer to begin.';
+  quizData = getRandomQuizSet();
+  qi = 0;
+  chosen = null;
+  score = 0;
+  answered = 0;
+  quizSaved = false;
+
+  document.getElementById('quizNext').disabled = false;
+  document.getElementById('quizFeedback').className = 'output empty';
+  document.getElementById('quizFeedback').textContent =
+    'Choose an answer to begin.';
+
   renderQuiz();
   updateStats();
 }
 
 /* STUDY PLANNER */
-let tasks=[],sessions=0;
+let tasks = [];
+let sessions = 0;
 
 function addTask() {
-  const input=document.getElementById('taskInput');
-  const title=input.value.trim();
-  if(!title)return;
+  const input = document.getElementById('taskInput');
+  const title = input.value.trim();
 
-  tasks.push({title,subject:document.getElementById('taskSubject').value,done:false});
-  input.value='';
-  saveStudentTask('Planner - Task Added',title,JSON.stringify(tasks));
+  if (!title) return;
+
+  const newTask = {
+    title,
+    subject:document.getElementById('taskSubject').value,
+    done:false
+  };
+
+  tasks.push(newTask);
+  input.value = '';
+
+  saveStudentTask(
+    'Planner - Task Added',
+    title,
+    JSON.stringify(newTask)
+  );
+
   renderTasks();
   updateStats();
 }
 
 function toggleTask(i) {
-  tasks[i].done=!tasks[i].done;
-  saveStudentTask('Planner - Task Updated',tasks[i].title,JSON.stringify(tasks[i]));
+  tasks[i].done = !tasks[i].done;
+
+  saveStudentTask(
+    'Planner - Task Updated',
+    tasks[i].title,
+    JSON.stringify(tasks[i])
+  );
+
   renderTasks();
   updateStats();
 }
 
 function removeTask(i) {
-  const removedTask=tasks[i];
+  const removedTask = tasks[i];
   tasks.splice(i,1);
-  saveStudentTask('Planner - Task Removed',removedTask?removedTask.title:'',JSON.stringify(tasks));
+
+  saveStudentTask(
+    'Planner - Task Removed',
+    removedTask ? removedTask.title : '',
+    JSON.stringify(tasks)
+  );
+
   renderTasks();
   updateStats();
 }
 
 function renderTasks() {
-  const list=document.getElementById('taskList');
-  document.getElementById('taskCount').textContent=tasks.length+' task'+(tasks.length===1?'':'s');
+  const list = document.getElementById('taskList');
 
-  if(!tasks.length) {
-    list.innerHTML='<div class="empty-state">Your planner is empty. Add a task above.</div>';
-    document.getElementById('dashboardTasks').innerHTML='<div class="empty-state">No tasks yet. Add your first study task in the planner.</div>';
+  document.getElementById('taskCount').textContent =
+    tasks.length + ' task' + (tasks.length===1?'':'s');
+
+  if (!tasks.length) {
+    list.innerHTML =
+      '<div class="empty-state">Your planner is empty. Add a task above.</div>';
+
+    document.getElementById('dashboardTasks').innerHTML =
+      '<div class="empty-state">No tasks yet. Add your first study task in the planner.</div>';
+
     return;
   }
 
-  list.innerHTML=tasks.map((t,i)=>
-    '<div class="task"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+i+')"><div><strong style="'+(t.done?'text-decoration:line-through;color:#8b94aa':'')+'">'+safe(t.title)+'</strong><small>'+safe(t.subject)+'</small></div><button class="secondary small-btn" onclick="removeTask('+i+')">Remove</button></div>'
+  list.innerHTML = tasks.map((t,i) =>
+    '<div class="task"><input type="checkbox" ' +
+    (t.done?'checked':'') +
+    ' onchange="toggleTask('+i+')"><div><strong style="' +
+    (t.done?'text-decoration:line-through;color:#8b94aa':'') +
+    '">' + safe(t.title) + '</strong><small>' +
+    safe(t.subject) + '</small></div><button class="secondary small-btn" onclick="removeTask(' +
+    i + ')">Remove</button></div>'
   ).join('');
 
-  document.getElementById('dashboardTasks').innerHTML=tasks.slice(0,4).map((t,i)=>
-    '<div class="task"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+i+')"><div><strong>'+safe(t.title)+'</strong><small>'+safe(t.subject)+'</small></div><span class="pill">'+(t.done?'Done':'To do')+'</span></div>'
-  ).join('');
+  document.getElementById('dashboardTasks').innerHTML =
+    tasks.slice(0,4).map((t,i) =>
+      '<div class="task"><input type="checkbox" ' +
+      (t.done?'checked':'') +
+      ' onchange="toggleTask('+i+')"><div><strong>' +
+      safe(t.title) + '</strong><small>' +
+      safe(t.subject) + '</small></div><span class="pill">' +
+      (t.done?'Done':'To do') + '</span></div>'
+    ).join('');
 }
 
 function studySession() {
   sessions++;
-  saveStudentTask('Study Session','Study session completed','Total sessions in this browser: '+sessions);
+
+  saveStudentTask(
+    'Study Session',
+    'Study session completed',
+    'Total sessions in this browser: ' + sessions
+  );
+
   updateStats();
 }
 
 /* PROGRESS */
 function updateStats() {
-  const done=tasks.filter(t=>t.done).length;
-  const percent=tasks.length?Math.round(done/tasks.length*100):0;
+  const done = tasks.filter(t => t.done).length;
+  const percent = tasks.length
+    ? Math.round(done/tasks.length*100)
+    : 0;
 
-  document.getElementById('sessionsStat').textContent=sessions;
-  document.getElementById('tasksStat').textContent=done;
-  document.getElementById('scoreStat').textContent=answered?Math.round(score/answered*100)+'%':'—';
-  document.getElementById('goalsStat').textContent=tasks.length;
+  document.getElementById('sessionsStat').textContent = sessions;
+  document.getElementById('tasksStat').textContent = done;
 
-  document.getElementById('progressSessions').textContent=sessions;
-  document.getElementById('progressTasks').textContent=done;
-  document.getElementById('progressScore').textContent=answered?score+'/'+answered:'—';
-  document.getElementById('progressPercent').textContent=percent+'%';
-  document.getElementById('progressBar').style.width=percent+'%';
+  document.getElementById('scoreStat').textContent =
+    answered ? Math.round(score/answered*100)+'%' : '—';
 
-  document.getElementById('progressMessage').textContent=tasks.length
-    ?done+' of '+tasks.length+' tasks completed. '+(percent===100?'Great work! All goals completed.':'Keep going—you are making progress!')
-    :'Add tasks to begin tracking your progress.';
+  document.getElementById('goalsStat').textContent = tasks.length;
+
+  document.getElementById('progressSessions').textContent = sessions;
+  document.getElementById('progressTasks').textContent = done;
+
+  document.getElementById('progressScore').textContent =
+    answered ? score+'/'+answered : '—';
+
+  document.getElementById('progressPercent').textContent = percent+'%';
+  document.getElementById('progressBar').style.width = percent+'%';
+
+  document.getElementById('progressMessage').textContent =
+    tasks.length
+      ? done + ' of ' + tasks.length + ' tasks completed. ' +
+        (percent===100
+          ? 'Great work! All goals completed.'
+          : 'Keep going—you are making progress!')
+      : 'Add tasks to begin tracking your progress.';
 }
 
 /* INITIALIZE */
-const hour=new Date().getHours();
-document.getElementById('greeting').textContent=
-  (hour<12?'Good morning':hour<18?'Good afternoon':'Good evening')+', Student! 👋';
+const hour = new Date().getHours();
+
+document.getElementById('greeting').textContent =
+  (hour<12?'Good morning':hour<18?'Good afternoon':'Good evening') +
+  ', Student! 👋';
 
 renderQuiz();
 renderTasks();
