@@ -1,5 +1,6 @@
 
 import os
+import json
 import io
 import re
 import time
@@ -485,20 +486,56 @@ def generate_questions(data: QuestionRequest):
             detail="Please enter a topic."
         )
 
+    selected_type = data.question_type.strip().lower()
+
+    if "10-mark" in selected_type or "10 mark" in selected_type:
+        type_instructions = """
+Create EXACTLY 10 LONG-ANSWER questions, each suitable for a 10-mark college or semester examination.
+Every item must be a descriptive theory question that requires a detailed answer.
+Use question wording such as Explain, Discuss, Describe, Compare, or Elaborate.
+Do NOT include MCQs, options, correct answers, True/False, fill-in-the-blanks, or short-answer questions.
+Output only the 10 numbered 10-mark questions.
+"""
+    elif "5-mark" in selected_type or "5 mark" in selected_type:
+        type_instructions = """
+Create EXACTLY 10 descriptive questions, each suitable for a 5-mark college examination.
+Questions should require a medium-length explanation.
+Do NOT include MCQs, options, correct answers, True/False, or 10-mark questions.
+Output only the 10 numbered 5-mark questions.
+"""
+    elif "2-mark" in selected_type or "2 mark" in selected_type:
+        type_instructions = """
+Create EXACTLY 10 short-answer questions, each suitable for a 2-mark college examination.
+Questions should test definitions, key points, differences, or brief facts.
+Do NOT include MCQs, options, correct answers, True/False, or long-answer questions.
+Output only the 10 numbered 2-mark questions.
+"""
+    elif "mcq" in selected_type:
+        type_instructions = """
+Create EXACTLY 10 multiple-choice questions.
+Each question must have four options labelled A, B, C, and D, followed by the correct answer.
+Do NOT include descriptive questions, True/False, or short-answer questions.
+"""
+    else:
+        type_instructions = """
+Create 10 varied practice questions using a balanced mix of MCQs, short-answer, and descriptive questions.
+For each MCQ, include four options and the correct answer.
+Clearly label each question type.
+"""
+
     prompt = f"""
 You are StudyGenius AI, a helpful college exam preparation assistant.
+Topic: {topic}
+Selected question type: {data.question_type}
 
-Generate 10 exam practice questions for this topic: {topic}
+Follow these question-type instructions strictly. The selected type must not be changed or mixed with another type:
+{type_instructions}
 
-Question type: {data.question_type}
-
-Instructions:
-- Use simple English.
-- Make questions suitable for college students.
-- Give clear numbering.
-- Generate 10 useful questions.
-- For MCQs, provide four options and the correct answer.
-- For other types, provide only questions.
+General instructions:
+- Use simple, clear English.
+- Make all questions relevant to the given topic and suitable for college students.
+- Number questions from 1 to 10.
+- Do not add an introduction, conclusion, answers, or extra question types unless the selected type specifically requests answers (MCQs).
 """
 
     try:
@@ -506,7 +543,11 @@ Instructions:
 
         response = client.models.generate_content(
             model=GEMINI_MODEL,
-            contents=prompt
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                temperature=0.2,
+                max_output_tokens=3000
+            )
         )
 
         if not response.text:
@@ -531,3 +572,148 @@ Instructions:
             status_code=503,
             detail="Question generation is temporarily unavailable. Please try again."
         )
+
+
+# ---------------- SMART QUIZ FROM USER CONTENT ----------------
+
+class QuizRequest(BaseModel):
+    topic: str = ""
+    content: str = ""
+    question_count: int = 5
+    difficulty: str = "Medium"
+
+
+def create_quiz_from_content(source_text: str, topic: str, question_count: int, difficulty: str):
+    if not GEMINI_API_KEY:
+        raise HTTPException(status_code=500, detail="Gemini API key is not configured.")
+
+    source_text = (source_text or "").strip()
+    topic = (topic or "").strip()
+    if not source_text:
+        raise HTTPException(status_code=400, detail="Please provide a topic or study material.")
+    if len(source_text) < 2:
+        raise HTTPException(status_code=400, detail="Please enter a topic or provide more study material.")
+
+    # Keep the request within a practical prompt size.
+    source_text = source_text[:30000]
+    prompt = f"""
+You are StudyGenius AI, a careful college-level quiz creator.
+Create exactly {question_count} multiple-choice questions at {difficulty} difficulty.
+If the supplied text is detailed notes or pasted study material, base every question and answer ONLY on that material. Do not add unrelated outside facts.
+If the supplied text is just a short topic name (for example, "DBMS" or "Photosynthesis"), use accurate general knowledge about that topic to create the quiz.
+Return valid JSON only, with this exact structure:
+{{
+  "questions": [
+    {{
+      "question": "Question text",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "answer": "A",
+      "explanation": "Short explanation based on the material"
+    }}
+  ]
+}}
+Rules:
+- Every question must have exactly four distinct options.
+- answer must be exactly A, B, C, or D.
+- Only one option can be correct.
+- Avoid repeating the same question or testing the same fact repeatedly.
+- Use clear, simple English.
+- Do not include markdown fences or any text outside the JSON.
+
+TOPIC: {topic or 'Use the full supplied material'}
+STUDY MATERIAL:
+{source_text}
+"""
+
+    try:
+        client = genai.Client(api_key=GEMINI_API_KEY)
+        response = client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0.4,
+                max_output_tokens=3500
+            )
+        )
+        raw = (response.text or "").strip()
+        if not raw:
+            raise HTTPException(status_code=502, detail="AI did not create quiz questions. Please try again.")
+        quiz_result = json.loads(raw)
+        questions = quiz_result.get("questions", []) if isinstance(quiz_result, dict) else quiz_result
+        if not isinstance(questions, list) or not questions:
+            raise ValueError("The AI response did not contain a questions list.")
+
+        cleaned = []
+        for item in questions[:question_count]:
+            if not isinstance(item, dict):
+                continue
+            question = str(item.get("question", "")).strip()
+            options = item.get("options", [])
+            answer = str(item.get("answer", "")).strip().upper()
+            explanation = str(item.get("explanation", "")).strip()
+            if question and isinstance(options, list) and len(options) == 4 and answer in {"A", "B", "C", "D"}:
+                cleaned.append({
+                    "question": question,
+                    "options": [str(option) for option in options],
+                    "answer": answer,
+                    "explanation": explanation or "Review the related point in your study material."
+                })
+
+        if not cleaned:
+            raise ValueError("No valid multiple-choice questions were returned.")
+
+        return {
+            "status": "success",
+            "topic": topic,
+            "difficulty": difficulty,
+            "questions": cleaned
+        }
+    except HTTPException:
+        raise
+    except Exception as error:
+        print(f"Smart Quiz generation error: {error}")
+        raise HTTPException(status_code=503, detail="Could not generate the quiz from this material. Please try again or use a clearer text-based PDF/TXT file.")
+
+
+@app.post("/api/generate-quiz")
+def generate_quiz(data: QuizRequest):
+    source_text = data.content.strip() or data.topic.strip()
+    return create_quiz_from_content(
+        source_text=source_text,
+        topic=data.topic,
+        question_count=max(3, min(data.question_count, 15)),
+        difficulty=data.difficulty
+    )
+
+
+@app.post("/api/generate-quiz-file")
+async def generate_quiz_file(
+    file: UploadFile = File(...),
+    question_count: int = Form(5),
+    difficulty: str = Form("Medium")
+):
+    filename = (file.filename or "").lower()
+    content = await file.read()
+
+    if filename.endswith(".txt"):
+        text_content = content.decode("utf-8-sig", errors="replace")
+    elif filename.endswith(".pdf"):
+        try:
+            from pypdf import PdfReader
+            reader = PdfReader(io.BytesIO(content))
+            text_content = "\n".join(page.extract_text() or "" for page in reader.pages)
+        except Exception:
+            raise HTTPException(status_code=400, detail="Could not read this PDF.")
+    else:
+        raise HTTPException(status_code=400, detail="Please upload a .pdf or .txt file.")
+
+    if not text_content.strip():
+        raise HTTPException(status_code=400, detail="No selectable text was found. Scanned/image-only PDFs are not supported yet.")
+
+    return create_quiz_from_content(
+        source_text=text_content,
+        topic=file.filename or "Uploaded study material",
+        question_count=max(3, min(question_count, 15)),
+        difficulty=difficulty
+    )
