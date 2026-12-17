@@ -20,6 +20,23 @@ from google.genai import types
 app = FastAPI(title="StudyGenius AI API")
 
 
+# ---------------- CORS ----------------
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "http://192.168.1.107:5500",
+        "https://myfirstproject-k6fc.netlify.app",
+        "https://rchayadevi.github.io",
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 # ---------------- DATABASE CONNECTION ----------------
 
 DATABASE_URL = os.getenv("DATABASE_URL")
@@ -41,21 +58,6 @@ if DATABASE_URL:
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
-
-
-# ---------------- CORS ----------------
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://127.0.0.1:5500",
-        "http://localhost:5500",
-        "http://192.168.1.107:5500",
-        "https://myfirstproject-k6fc.netlify.app",
-    ],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 
 # ---------------- DATABASE TABLES ----------------
