@@ -34,20 +34,13 @@ if DATABASE_URL:
             1
         )
 
-    engine = create_engine(
-        DATABASE_URL,
-        pool_pre_ping=True
-    )
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 
 # ---------------- GEMINI AI CONFIGURATION ----------------
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-
-GEMINI_MODEL = os.getenv(
-    "GEMINI_MODEL",
-    "gemini-3.5-flash-lite"
-)
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 
 # ---------------- CORS ----------------
@@ -65,7 +58,7 @@ app.add_middleware(
 )
 
 
-# ---------------- DATABASE TABLE ----------------
+# ---------------- DATABASE TABLES ----------------
 
 def create_tables():
     if engine is None:
@@ -78,6 +71,17 @@ def create_tables():
                 title VARCHAR(255),
                 content TEXT NOT NULL,
                 summary TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """))
+
+        connection.execute(text("""
+            CREATE TABLE IF NOT EXISTS student_tasks (
+                id SERIAL PRIMARY KEY,
+                student_id VARCHAR(100) NOT NULL,
+                task_type VARCHAR(100) NOT NULL,
+                input_text TEXT,
+                output_text TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """))
@@ -98,6 +102,143 @@ class NotesRequest(BaseModel):
 
 class DoubtRequest(BaseModel):
     question: str
+
+
+class QuestionRequest(BaseModel):
+    topic: str
+    question_type: str = "Mixed questions"
+
+
+class QuizRequest(BaseModel):
+    topic: str = ""
+    content: str = ""
+    question_count: int = 5
+    difficulty: str = "Medium"
+
+
+class ActivityRequest(BaseModel):
+    student_id: str
+    task_type: str
+    input_text: str = ""
+    output_text: str = ""
+
+
+# ---------------- SAVE STUDENT ACTIVITIES ----------------
+
+@app.post("/api/save-task")
+def save_student_task(request: ActivityRequest):
+
+    if engine is None:
+        raise HTTPException(
+            status_code=500,
+            detail="Database is not configured."
+        )
+
+    student_id = request.student_id.strip()
+    task_type = request.task_type.strip()
+
+    if not student_id or not task_type:
+        raise HTTPException(
+            status_code=400,
+            detail="Student ID and task type are required."
+        )
+
+    if len(student_id) > 100 or len(task_type) > 100:
+        raise HTTPException(
+            status_code=400,
+            detail="Student ID or task type is too long."
+        )
+
+    try:
+        with engine.begin() as connection:
+            result = connection.execute(
+                text("""
+                    INSERT INTO student_tasks
+                    (student_id, task_type, input_text, output_text)
+                    VALUES
+                    (:student_id, :task_type, :input_text, :output_text)
+                    RETURNING id
+                """),
+                {
+                    "student_id": student_id,
+                    "task_type": task_type,
+                    "input_text": request.input_text,
+                    "output_text": request.output_text
+                }
+            )
+
+            task_id = result.scalar()
+
+        return {
+            "status": "success",
+            "message": "Student activity saved successfully.",
+            "task_id": task_id
+        }
+
+    except SQLAlchemyError as error:
+        print("Save task database error:", error)
+        raise HTTPException(
+            status_code=500,
+            detail="Could not save student activity."
+        )
+
+
+# ---------------- VIEW SAVED ACTIVITIES ----------------
+
+@app.get("/api/student-tasks")
+def get_student_tasks(student_id: str = None):
+
+    if engine is None:
+        raise HTTPException(
+            status_code=500,
+            detail="Database is not configured."
+        )
+
+    try:
+        with engine.connect() as connection:
+
+            if student_id:
+                result = connection.execute(
+                    text("""
+                        SELECT id, student_id, task_type,
+                               input_text, output_text, created_at
+                        FROM student_tasks
+                        WHERE student_id = :student_id
+                        ORDER BY created_at DESC
+                    """),
+                    {"student_id": student_id}
+                )
+            else:
+                result = connection.execute(
+                    text("""
+                        SELECT id, student_id, task_type,
+                               input_text, output_text, created_at
+                        FROM student_tasks
+                        ORDER BY created_at DESC
+                    """)
+                )
+
+            tasks = [
+                dict(row)
+                for row in result.mappings().all()
+            ]
+
+        for task in tasks:
+            if task.get("created_at"):
+                task["created_at"] = task["created_at"].isoformat()
+
+        return {
+            "status": "success",
+            "count": len(tasks),
+            "tasks": tasks
+        }
+
+    except SQLAlchemyError as error:
+        print("Get tasks database error:", error)
+        raise HTTPException(
+            status_code=500,
+            detail="Could not retrieve student activities."
+        )
 
 
 # ---------------- AI DOUBT SOLVER ----------------
@@ -121,7 +262,6 @@ def solve_doubt(request: DoubtRequest):
 
     client = genai.Client(api_key=GEMINI_API_KEY)
 
-    # Retry temporary Gemini errors up to 3 times.
     for attempt in range(1, 4):
         try:
             print(f"Gemini attempt {attempt}/3 using model {GEMINI_MODEL}")
@@ -161,6 +301,7 @@ def solve_doubt(request: DoubtRequest):
 
         except Exception as error:
             error_text = str(error).upper()
+
             transient_error = any(
                 marker in error_text
                 for marker in (
@@ -173,20 +314,18 @@ def solve_doubt(request: DoubtRequest):
             print(f"Gemini attempt {attempt}/3 failed: {error}")
 
             if transient_error and attempt < 3:
-                wait_seconds = attempt * 2
-                print(f"Gemini is temporarily busy. Retrying in {wait_seconds} seconds...")
-                time.sleep(wait_seconds)
+                time.sleep(attempt * 2)
                 continue
 
             if transient_error:
                 raise HTTPException(
                     status_code=503,
-                    detail="Gemini is temporarily busy. Please wait a little and try again."
+                    detail="Gemini is temporarily busy. Please try again."
                 )
 
             raise HTTPException(
                 status_code=502,
-                detail="Gemini AI service error. Check the API key, model access and Render logs."
+                detail="Gemini AI service error. Check API key and Render logs."
             )
 
 
@@ -249,7 +388,6 @@ def make_summary(text_content: str, style: str) -> str:
         )
 
         score = score / max(len(sentence_words), 1)
-
         scored.append((score, index, sentence))
 
     count = max(
@@ -290,7 +428,7 @@ def make_summary(text_content: str, style: str) -> str:
     return (
         "KEY POINTS\n\n"
         + "\n".join(
-            f"â€¢ {sentence}"
+            f"• {sentence}"
             for sentence in selected
         )
     )
@@ -333,10 +471,11 @@ def database_health():
             "message": "Supabase database connected successfully!"
         }
 
-    except SQLAlchemyError:
+    except SQLAlchemyError as error:
+        print("Database health error:", error)
         raise HTTPException(
             status_code=500,
-            detail="Database connection failed. Check Render logs and DATABASE_URL."
+            detail="Database connection failed. Check DATABASE_URL."
         )
 
 
@@ -345,15 +484,11 @@ def database_health():
 @app.post("/api/summarize")
 def summarize(request: NotesRequest):
 
-    summary = make_summary(
-        request.text,
-        request.style
-    )
+    summary = make_summary(request.text, request.style)
 
     if engine:
         try:
             with engine.begin() as connection:
-
                 connection.execute(
                     text("""
                         INSERT INTO notes (title, content, summary)
@@ -366,15 +501,14 @@ def summarize(request: NotesRequest):
                     }
                 )
 
-        except SQLAlchemyError:
+        except SQLAlchemyError as error:
+            print("Notes database error:", error)
             raise HTTPException(
                 status_code=500,
                 detail="Could not save notes to database."
             )
 
-    return {
-        "summary": summary
-    }
+    return {"summary": summary}
 
 
 # ---------------- FILE SUMMARIZER ----------------
@@ -386,24 +520,19 @@ async def summarize_file(
 ):
 
     filename = (file.filename or "").lower()
-
     content = await file.read()
 
     if filename.endswith(".txt"):
-
         text_content = content.decode(
             "utf-8-sig",
             errors="replace"
         )
 
     elif filename.endswith(".pdf"):
-
         try:
             from pypdf import PdfReader
 
-            reader = PdfReader(
-                io.BytesIO(content)
-            )
+            reader = PdfReader(io.BytesIO(content))
 
             text_content = "\n".join(
                 page.extract_text() or ""
@@ -417,28 +546,22 @@ async def summarize_file(
             )
 
     else:
-
         raise HTTPException(
             status_code=400,
             detail="Please upload a .txt or .pdf file."
         )
 
     if not text_content.strip():
-
         raise HTTPException(
             status_code=400,
             detail="The file contains no extractable text."
         )
 
-    summary = make_summary(
-        text_content,
-        style
-    )
+    summary = make_summary(text_content, style)
 
     if engine:
         try:
             with engine.begin() as connection:
-
                 connection.execute(
                     text("""
                         INSERT INTO notes (title, content, summary)
@@ -451,23 +574,17 @@ async def summarize_file(
                     }
                 )
 
-        except SQLAlchemyError:
+        except SQLAlchemyError as error:
+            print("File notes database error:", error)
             raise HTTPException(
                 status_code=500,
                 detail="Could not save file notes to database."
             )
 
-    return {
-        "summary": summary
-    }
+    return {"summary": summary}
 
 
 # ---------------- AI QUESTION GENERATOR ----------------
-
-class QuestionRequest(BaseModel):
-    topic: str
-    question_type: str = "Mixed questions"
-
 
 @app.post("/api/generate-questions")
 def generate_questions(data: QuestionRequest):
@@ -491,30 +608,27 @@ def generate_questions(data: QuestionRequest):
     if "10-mark" in selected_type or "10 mark" in selected_type:
         type_instructions = """
 Create EXACTLY 10 LONG-ANSWER questions, each suitable for a 10-mark college or semester examination.
-Every item must be a descriptive theory question that requires a detailed answer.
-Use question wording such as Explain, Discuss, Describe, Compare, or Elaborate.
-Do NOT include MCQs, options, correct answers, True/False, fill-in-the-blanks, or short-answer questions.
-Output only the 10 numbered 10-mark questions.
+Every item must be a descriptive theory question.
+Use wording such as Explain, Discuss, Describe, Compare, or Elaborate.
+Do NOT include MCQs, options, answers, True/False, or short-answer questions.
+Output only the 10 numbered questions.
 """
     elif "5-mark" in selected_type or "5 mark" in selected_type:
         type_instructions = """
-Create EXACTLY 10 descriptive questions, each suitable for a 5-mark college examination.
-Questions should require a medium-length explanation.
-Do NOT include MCQs, options, correct answers, True/False, or 10-mark questions.
-Output only the 10 numbered 5-mark questions.
+Create EXACTLY 10 descriptive questions suitable for a 5-mark college examination.
+Do NOT include MCQs, options, answers, True/False, or 10-mark questions.
+Output only the 10 numbered questions.
 """
     elif "2-mark" in selected_type or "2 mark" in selected_type:
         type_instructions = """
-Create EXACTLY 10 short-answer questions, each suitable for a 2-mark college examination.
-Questions should test definitions, key points, differences, or brief facts.
-Do NOT include MCQs, options, correct answers, True/False, or long-answer questions.
-Output only the 10 numbered 2-mark questions.
+Create EXACTLY 10 short-answer questions suitable for a 2-mark college examination.
+Do NOT include MCQs, options, answers, True/False, or long-answer questions.
+Output only the 10 numbered questions.
 """
     elif "mcq" in selected_type:
         type_instructions = """
 Create EXACTLY 10 multiple-choice questions.
 Each question must have four options labelled A, B, C, and D, followed by the correct answer.
-Do NOT include descriptive questions, True/False, or short-answer questions.
 """
     else:
         type_instructions = """
@@ -528,14 +642,14 @@ You are StudyGenius AI, a helpful college exam preparation assistant.
 Topic: {topic}
 Selected question type: {data.question_type}
 
-Follow these question-type instructions strictly. The selected type must not be changed or mixed with another type:
+Follow these instructions strictly:
 {type_instructions}
 
 General instructions:
 - Use simple, clear English.
-- Make all questions relevant to the given topic and suitable for college students.
+- Make questions relevant to the topic and suitable for college students.
 - Number questions from 1 to 10.
-- Do not add an introduction, conclusion, answers, or extra question types unless the selected type specifically requests answers (MCQs).
+- Do not add an introduction or conclusion.
 """
 
     try:
@@ -567,66 +681,77 @@ General instructions:
         raise
 
     except Exception as error:
-        print(f"Question Generator Error: {error}")
+        print("Question Generator Error:", error)
         raise HTTPException(
             status_code=503,
-            detail="Question generation is temporarily unavailable. Please try again."
+            detail="Question generation is temporarily unavailable."
         )
 
 
-# ---------------- SMART QUIZ FROM USER CONTENT ----------------
+# ---------------- SMART QUIZ ----------------
 
-class QuizRequest(BaseModel):
-    topic: str = ""
-    content: str = ""
-    question_count: int = 5
-    difficulty: str = "Medium"
+def create_quiz_from_content(
+    source_text: str,
+    topic: str,
+    question_count: int,
+    difficulty: str
+):
 
-
-def create_quiz_from_content(source_text: str, topic: str, question_count: int, difficulty: str):
     if not GEMINI_API_KEY:
-        raise HTTPException(status_code=500, detail="Gemini API key is not configured.")
+        raise HTTPException(
+            status_code=500,
+            detail="Gemini API key is not configured."
+        )
 
     source_text = (source_text or "").strip()
     topic = (topic or "").strip()
-    if not source_text:
-        raise HTTPException(status_code=400, detail="Please provide a topic or study material.")
-    if len(source_text) < 2:
-        raise HTTPException(status_code=400, detail="Please enter a topic or provide more study material.")
 
-    # Keep the request within a practical prompt size.
+    if not source_text:
+        raise HTTPException(
+            status_code=400,
+            detail="Please provide a topic or study material."
+        )
+
+    if len(source_text) < 2:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter more study material."
+        )
+
     source_text = source_text[:30000]
+
     prompt = f"""
 You are StudyGenius AI, a careful college-level quiz creator.
 Create exactly {question_count} multiple-choice questions at {difficulty} difficulty.
-If the supplied text is detailed notes or pasted study material, base every question and answer ONLY on that material. Do not add unrelated outside facts.
-If the supplied text is just a short topic name (for example, "DBMS" or "Photosynthesis"), use accurate general knowledge about that topic to create the quiz.
-Return valid JSON only, with this exact structure:
+If the supplied text is study material, base questions ONLY on that material.
+If it is a short topic name, use accurate general knowledge.
+
+Return valid JSON only:
 {{
   "questions": [
     {{
       "question": "Question text",
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "answer": "A",
-      "explanation": "Short explanation based on the material"
+      "explanation": "Short explanation"
     }}
   ]
 }}
-Rules:
-- Every question must have exactly four distinct options.
-- answer must be exactly A, B, C, or D.
-- Only one option can be correct.
-- Avoid repeating the same question or testing the same fact repeatedly.
-- Use clear, simple English.
-- Do not include markdown fences or any text outside the JSON.
 
-TOPIC: {topic or 'Use the full supplied material'}
+Rules:
+- Exactly four distinct options per question.
+- answer must be A, B, C, or D.
+- Use simple English.
+- Do not include markdown fences or extra text.
+
+TOPIC: {topic or 'Use supplied material'}
 STUDY MATERIAL:
 {source_text}
 """
 
     try:
         client = genai.Client(api_key=GEMINI_API_KEY)
+
         response = client.models.generate_content(
             model=GEMINI_MODEL,
             contents=prompt,
@@ -636,32 +761,54 @@ STUDY MATERIAL:
                 max_output_tokens=3500
             )
         )
+
         raw = (response.text or "").strip()
+
         if not raw:
-            raise HTTPException(status_code=502, detail="AI did not create quiz questions. Please try again.")
+            raise HTTPException(
+                status_code=502,
+                detail="AI did not create quiz questions."
+            )
+
         quiz_result = json.loads(raw)
-        questions = quiz_result.get("questions", []) if isinstance(quiz_result, dict) else quiz_result
+        questions = (
+            quiz_result.get("questions", [])
+            if isinstance(quiz_result, dict)
+            else quiz_result
+        )
+
         if not isinstance(questions, list) or not questions:
-            raise ValueError("The AI response did not contain a questions list.")
+            raise ValueError("No questions list found.")
 
         cleaned = []
+
         for item in questions[:question_count]:
             if not isinstance(item, dict):
                 continue
+
             question = str(item.get("question", "")).strip()
             options = item.get("options", [])
             answer = str(item.get("answer", "")).strip().upper()
             explanation = str(item.get("explanation", "")).strip()
-            if question and isinstance(options, list) and len(options) == 4 and answer in {"A", "B", "C", "D"}:
+
+            if (
+                question
+                and isinstance(options, list)
+                and len(options) == 4
+                and answer in {"A", "B", "C", "D"}
+            ):
                 cleaned.append({
                     "question": question,
                     "options": [str(option) for option in options],
                     "answer": answer,
-                    "explanation": explanation or "Review the related point in your study material."
+                    "explanation": (
+                        explanation
+                        or "Review the related point in your study material."
+                    )
                 })
 
         if not cleaned:
-            raise ValueError("No valid multiple-choice questions were returned.")
+            raise ValueError("No valid questions were returned.")
 
         return {
             "status": "success",
@@ -669,16 +816,23 @@ STUDY MATERIAL:
             "difficulty": difficulty,
             "questions": cleaned
         }
+
     except HTTPException:
         raise
+
     except Exception as error:
-        print(f"Smart Quiz generation error: {error}")
-        raise HTTPException(status_code=503, detail="Could not generate the quiz from this material. Please try again or use a clearer text-based PDF/TXT file.")
+        print("Smart Quiz generation error:", error)
+        raise HTTPException(
+            status_code=503,
+            detail="Could not generate the quiz. Please try again."
+        )
 
 
 @app.post("/api/generate-quiz")
 def generate_quiz(data: QuizRequest):
+
     source_text = data.content.strip() or data.topic.strip()
+
     return create_quiz_from_content(
         source_text=source_text,
         topic=data.topic,
@@ -693,23 +847,44 @@ async def generate_quiz_file(
     question_count: int = Form(5),
     difficulty: str = Form("Medium")
 ):
+
     filename = (file.filename or "").lower()
     content = await file.read()
 
     if filename.endswith(".txt"):
-        text_content = content.decode("utf-8-sig", errors="replace")
+        text_content = content.decode(
+            "utf-8-sig",
+            errors="replace"
+        )
+
     elif filename.endswith(".pdf"):
         try:
             from pypdf import PdfReader
+
             reader = PdfReader(io.BytesIO(content))
-            text_content = "\n".join(page.extract_text() or "" for page in reader.pages)
+
+            text_content = "\n".join(
+                page.extract_text() or ""
+                for page in reader.pages
+            )
+
         except Exception:
-            raise HTTPException(status_code=400, detail="Could not read this PDF.")
+            raise HTTPException(
+                status_code=400,
+                detail="Could not read this PDF."
+            )
+
     else:
-        raise HTTPException(status_code=400, detail="Please upload a .pdf or .txt file.")
+        raise HTTPException(
+            status_code=400,
+            detail="Please upload a .pdf or .txt file."
+        )
 
     if not text_content.strip():
-        raise HTTPException(status_code=400, detail="No selectable text was found. Scanned/image-only PDFs are not supported yet.")
+        raise HTTPException(
+            status_code=400,
+            detail="No selectable text was found in this file."
+        )
 
     return create_quiz_from_content(
         source_text=text_content,
