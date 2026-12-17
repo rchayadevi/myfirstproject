@@ -7,11 +7,7 @@
 <title>StudyGenius AI — Smart Study Workspace</title>
 
 <style>
-:root{
---bg:#f5f7fc;--card:#fff;--ink:#18213b;--muted:#68738e;
---primary:#6257e8;--pale:#eeedff;--line:#e7eaf3;
---green:#19a879;--shadow:0 8px 30px #25315b0a
-}
+:root{--bg:#f5f7fc;--card:#fff;--ink:#18213b;--muted:#68738e;--primary:#6257e8;--pale:#eeedff;--line:#e7eaf3;--green:#19a879;--shadow:0 8px 30px #25315b0a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font:15px Inter,system-ui,sans-serif;color:var(--ink)}
 button,input,textarea,select{font:inherit}
@@ -88,6 +84,20 @@ button:active{transform:translateY(1px)}
 .small-btn{padding:8px 11px;font-size:12px}
 .empty-state{padding:26px;text-align:center;color:var(--muted)}
 .footer-note{color:#9aa2b7;font-size:12px;margin:24px 0}
+
+/* ADMIN DASHBOARD */
+.admin-stat{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}
+.admin-stat p{color:var(--muted);font-size:13px;margin:0}
+.admin-stat h2{font-size:28px;margin:10px 0 0}
+.admin-controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.admin-controls input{flex:1;min-width:200px}
+.activity-card{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;margin:12px 0;overflow-wrap:anywhere}
+.activity-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.activity-card h3{margin:0;font-size:16px}
+.activity-meta{font-size:12px;color:var(--muted);margin:9px 0}
+.activity-content{background:#f8f8ff;border-radius:10px;padding:12px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;font-size:13px;line-height:1.6}
+.activity-label{font-size:11px;font-weight:800;color:var(--muted);margin:12px 0 5px}
+.admin-message{padding:15px;border-radius:12px;background:#f5f3ff;color:#5d52ce;margin:12px 0}
 @media(max-width:1050px){
 .sidebar{width:215px}
 .stats{grid-template-columns:repeat(2,1fr)}
@@ -120,7 +130,6 @@ button:active{transform:translateY(1px)}
 
 <body>
 <div class="app">
-
 <aside class="sidebar">
 <div class="brand"><div class="logo">✦</div><span>StudyGenius <span style="color:var(--primary)">AI</span></span></div>
 
@@ -141,6 +150,7 @@ button:active{transform:translateY(1px)}
 <nav class="nav">
 <button data-page="resources">♧ Learning Resources</button>
 <button data-page="progress">↗ My Progress</button>
+<button data-page="admin">⚙ Admin Dashboard</button>
 </nav>
 </div>
 
@@ -152,7 +162,6 @@ button:active{transform:translateY(1px)}
 </aside>
 
 <main class="main">
-
 <header class="topbar">
 <div class="hello">
 <h1 id="greeting">Good evening, Student! 👋</h1>
@@ -173,16 +182,13 @@ button:active{transform:translateY(1px)}
 </div>
 <div class="hero-art">📚✨</div>
 </div>
-
 <div class="stats">
 <div class="stat"><div class="stat-top">Study sessions <span class="stat-icon">⏱</span></div><h3 id="sessionsStat">0</h3><small>Keep your streak going</small></div>
 <div class="stat"><div class="stat-top">Tasks completed <span class="stat-icon">✓</span></div><h3 id="tasksStat">0</h3><small>Small steps count</small></div>
 <div class="stat"><div class="stat-top">Quiz score <span class="stat-icon">◎</span></div><h3 id="scoreStat">—</h3><small>Take a quiz to track</small></div>
 <div class="stat"><div class="stat-top">Study goals <span class="stat-icon">♧</span></div><h3 id="goalsStat">0</h3><small>Tasks in your planner</small></div>
 </div>
-
 <div class="section-head"><div><h2>Study tools</h2><p>Your all-in-one learning toolkit</p></div></div>
-
 <div class="grid3">
 <div class="feature" onclick="showPage('summarizer')"><div class="ico">📄</div><h3>Notes Summarizer</h3><p>Turn long notes into concise key points.</p><span>Summarize notes →</span></div>
 <div class="feature" onclick="showPage('questions')"><div class="ico">📝</div><h3>Question Generator</h3><p>Create exam-style questions from a topic.</p><span>Generate questions →</span></div>
@@ -191,7 +197,6 @@ button:active{transform:translateY(1px)}
 <div class="feature" onclick="showPage('planner')"><div class="ico">📅</div><h3>Study Planner</h3><p>Plan tasks and keep track of your goals.</p><span>Plan your day →</span></div>
 <div class="feature" onclick="showPage('resources')"><div class="ico">🌐</div><h3>Learning Resources</h3><p>Explore helpful learning sites and courses.</p><span>Explore resources →</span></div>
 </div>
-
 <div class="section-head"><div><h2>Today's study plan</h2><p>Tasks from your planner</p></div><button class="secondary small-btn" onclick="showPage('planner')">View planner</button></div>
 <div class="card" id="dashboardTasks"><div class="empty-state">No tasks yet. Add your first study task in the planner.</div></div>
 <div class="footer-note">StudyGenius AI · Smart study workspace · Activities are saved anonymously.</div>
@@ -201,19 +206,14 @@ button:active{transform:translateY(1px)}
 <div class="section-head"><div><h2>Notes Summarizer 📄</h2><p>Paste your notes to create a quick study summary.</p></div></div>
 <div class="tool-layout">
 <div class="workspace">
-<h3>Your notes</h3>
-<p class="sub">Paste text from your lecture notes, textbook, or PDF.</p>
+<h3>Your notes</h3><p class="sub">Paste text from your lecture notes, textbook, or PDF.</p>
 <textarea id="notesInput" placeholder="Paste your notes here…"></textarea>
 <div class="input-row">
 <input id="notesFile" type="file" accept=".txt,.pdf,text/plain,application/pdf" class="input">
 <span style="font-size:12px;color:var(--muted)">Upload a .txt or .pdf file, or paste notes above.</span>
 </div>
 <div class="input-row">
-<select id="summaryStyle" style="max-width:190px">
-<option value="bullets">Key points</option>
-<option value="short">Short summary</option>
-<option value="study">Study notes + terms</option>
-</select>
+<select id="summaryStyle" style="max-width:190px"><option value="bullets">Key points</option><option value="short">Short summary</option><option value="study">Study notes + terms</option></select>
 <button onclick="summarizeNotes()">Summarize notes</button>
 <button class="secondary" onclick="clearNotes()">Clear</button>
 </div>
@@ -231,9 +231,7 @@ button:active{transform:translateY(1px)}
 <h3>Question setup</h3>
 <div class="input-row">
 <input class="input" id="qTopic" placeholder="Topic (e.g. DBMS normalization)">
-<select id="qType" style="max-width:190px">
-<option>Mixed questions</option><option>2-mark questions</option><option>5-mark questions</option><option>10-mark questions</option><option>MCQs</option>
-</select>
+<select id="qType" style="max-width:190px"><option>Mixed questions</option><option>2-mark questions</option><option>5-mark questions</option><option>10-mark questions</option><option>MCQs</option></select>
 </div>
 <button id="qGenerateButton" onclick="generateQuestions()">Create practice set</button>
 <div id="questionsOutput" class="output empty">Generated questions will appear here.</div>
@@ -250,24 +248,12 @@ button:active{transform:translateY(1px)}
 <h3>What are you curious about?</h3>
 <textarea id="doubtInput" placeholder="Ask your doubt… (e.g. Explain the difference between BFS and DFS)"></textarea>
 <div class="input-row">
-<select id="explainLevel" style="max-width:190px">
-<option>Beginner friendly</option>
-<option>Exam answer</option>
-<option>With an example</option>
-</select>
+<select id="explainLevel" style="max-width:190px"><option>Beginner friendly</option><option>Exam answer</option><option>With an example</option></select>
 <button id="doubtButton" onclick="solveDoubt()">Explain concept</button>
 </div>
 <div id="doubtOutput" class="output empty">Your AI explanation will appear here.</div>
 </div>
-<aside class="tips">
-<h3>Try asking</h3>
-<ul>
-<li>Explain a concept in simple words.</li>
-<li>Give a real-world example.</li>
-<li>Compare two related topics.</li>
-<li>Summarize a definition for exams.</li>
-</ul>
-</aside>
+<aside class="tips"><h3>Try asking</h3><ul><li>Explain a concept in simple words.</li><li>Give a real-world example.</li><li>Compare two related topics.</li><li>Summarize a definition for exams.</li></ul></aside>
 </div>
 <div class="notice">Connected to Gemini AI through a secure FastAPI backend. Your API key is not stored in this webpage.</div>
 </section>
@@ -290,9 +276,7 @@ button:active{transform:translateY(1px)}
 <h3>Add a study task</h3>
 <div class="input-row">
 <input class="input" id="taskInput" placeholder="e.g. Revise Unit 2 — Data Structures">
-<select id="taskSubject" style="max-width:170px">
-<option>ADSA</option><option>DBMS</option><option>Java</option><option>Cybersecurity</option><option>Web Development</option><option>Other</option>
-</select>
+<select id="taskSubject" style="max-width:170px"><option>ADSA</option><option>DBMS</option><option>Java</option><option>Cybersecurity</option><option>Web Development</option><option>Other</option></select>
 <button onclick="addTask()">＋ Add task</button>
 </div>
 <div class="section-head"><h2>Your tasks</h2><span id="taskCount" class="pill">0 tasks</span></div>
@@ -330,14 +314,40 @@ button:active{transform:translateY(1px)}
 </div>
 </section>
 
+<!-- ADMIN DASHBOARD PAGE -->
+<section class="page" id="admin">
+<div class="section-head">
+<div><h2>Admin Dashboard ⚙</h2><p>All activities saved by students using StudyGenius AI.</p></div>
+<button onclick="loadAdminData()">↻ Refresh</button>
+</div>
+
+<div class="stats">
+<div class="admin-stat"><p>Total activities</p><h2 id="adminTotal">0</h2></div>
+<div class="admin-stat"><p>Unique browser IDs</p><h2 id="adminStudents">0</h2></div>
+<div class="admin-stat"><p>Activity types</p><h2 id="adminTypes">0</h2></div>
+<div class="admin-stat"><p>Latest activity</p><h2 id="adminLatest" style="font-size:15px">—</h2></div>
+</div>
+
+<div class="workspace">
+<div class="section-head">
+<div><h3>Student activity records</h3><p class="sub">Activities fetched from the backend database.</p></div>
+</div>
+<div class="admin-controls">
+<input class="input" id="adminSearch" placeholder="Search by student ID, task type or activity..." oninput="renderAdminTasks()">
+<button class="secondary" onclick="loadAdminData()">Refresh records</button>
+</div>
+<div id="adminStatus" class="admin-message">Click Refresh to load activity records.</div>
+<div id="adminActivityList"></div>
+</div>
+<div class="notice">Note: Student IDs are anonymous browser IDs, not verified identities. Anyone who can open this dashboard can see the activity records because no admin login has been added.</div>
+</section>
+
 </main>
 </div>
 
 <script>
 const API_BASE = 'https://myfirstproject-paf2.onrender.com';
 
-
-// Anonymous browser ID: no login is required. Each browser gets its own ID.
 function getStudentId() {
   let id = localStorage.getItem('studyGeniusStudentId');
   if (!id) {
@@ -349,12 +359,11 @@ function getStudentId() {
   return id;
 }
 
-// Save an activity to the backend/Supabase. A save failure will not stop the app.
 async function saveStudentTask(type, input, output) {
   try {
     const response = await fetch(API_BASE + '/api/save-task', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
         student_id: getStudentId(),
         task_type: String(type || 'Activity'),
@@ -367,8 +376,8 @@ async function saveStudentTask(type, input, output) {
       throw new Error(data.detail || 'Could not save activity');
     }
     return true;
-  } catch (error) {
-    console.warn('Activity was not saved to the database:', error.message);
+  } catch(error) {
+    console.warn('Activity was not saved:', error.message);
     return false;
   }
 }
@@ -381,15 +390,100 @@ function showPage(id) {
     b.classList.toggle('active', b.dataset.page === id)
   );
   window.scrollTo({top:0,behavior:'smooth'});
+
+  if (id === 'admin') loadAdminData();
 }
 
 document.querySelectorAll('.nav button').forEach(b =>
   b.addEventListener('click', () => showPage(b.dataset.page))
 );
 
-const safe = s => String(s).replace(/[&<>"']/g,c=>({
+const safe = s => String(s ?? '').replace(/[&<>"']/g,c=>({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 }[c]));
+
+/* ADMIN DASHBOARD */
+let adminTasks = [];
+
+async function loadAdminData() {
+  const status = document.getElementById('adminStatus');
+  const list = document.getElementById('adminActivityList');
+
+  status.textContent = 'Loading activities from database...';
+  list.innerHTML = '';
+
+  try {
+    const response = await fetch(API_BASE + '/api/student-tasks');
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || 'Could not load activities.');
+    }
+
+    adminTasks = Array.isArray(data.tasks) ? data.tasks : [];
+
+    const studentIds = new Set(adminTasks.map(t => t.student_id).filter(Boolean));
+    const types = new Set(adminTasks.map(t => t.task_type).filter(Boolean));
+
+    document.getElementById('adminTotal').textContent = adminTasks.length;
+    document.getElementById('adminStudents').textContent = studentIds.size;
+    document.getElementById('adminTypes').textContent = types.size;
+
+    document.getElementById('adminLatest').textContent =
+      adminTasks.length && adminTasks[0].created_at
+        ? new Date(adminTasks[0].created_at).toLocaleDateString()
+        : '—';
+
+    status.textContent = adminTasks.length
+      ? 'Successfully loaded ' + adminTasks.length + ' activity records.'
+      : 'No activities have been saved yet.';
+
+    renderAdminTasks();
+
+  } catch(error) {
+    status.textContent = 'Unable to load activities: ' + error.message +
+      '. Please check your internet connection and try again.';
+  }
+}
+
+function renderAdminTasks() {
+  const list = document.getElementById('adminActivityList');
+  const search = document.getElementById('adminSearch').value.toLowerCase().trim();
+
+  const filtered = adminTasks.filter(t => {
+    const content = [
+      t.student_id, t.task_type, t.input_text, t.output_text, t.created_at, t.id
+    ].join(' ').toLowerCase();
+    return content.includes(search);
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state">No matching activity records found.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(t => {
+    const date = t.created_at
+      ? new Date(t.created_at).toLocaleString()
+      : 'Date not available';
+
+    return `
+      <div class="activity-card">
+        <div class="activity-top">
+          <h3>${safe(t.task_type || 'Activity')}</h3>
+          <span class="pill">Activity #${safe(t.id)}</span>
+        </div>
+        <div class="activity-meta">
+          <strong>Student/browser ID:</strong> ${safe(t.student_id || 'Not available')}<br>
+          <strong>Date:</strong> ${safe(date)}
+        </div>
+        <div class="activity-label">INPUT / TASK</div>
+        <div class="activity-content">${safe(t.input_text || 'No input recorded')}</div>
+        <div class="activity-label">OUTPUT / RESULT</div>
+        <div class="activity-content">${safe(t.output_text || 'No output recorded')}</div>
+      </div>`;
+  }).join('');
+}
 
 /* NOTES SUMMARIZER */
 async function summarizeNotes() {
@@ -414,10 +508,8 @@ async function summarizeNotes() {
       const formData = new FormData();
       formData.append('file', file);
       formData.append('style', style);
-
       response = await fetch(API_BASE + '/api/summarize-file', {
-        method:'POST',
-        body:formData
+        method:'POST', body:formData
       });
     } else {
       response = await fetch(API_BASE + '/api/summarize', {
@@ -428,10 +520,7 @@ async function summarizeNotes() {
     }
 
     const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.detail || 'Could not summarize notes.');
-    }
+    if (!response.ok) throw new Error(data.detail || 'Could not summarize notes.');
 
     out.className = 'output';
     out.textContent = data.summary;
@@ -452,7 +541,7 @@ function clearNotes() {
   o.textContent = 'Your summary will appear here.';
 }
 
-/* AI QUESTION GENERATOR - CONNECTED TO GEMINI BACKEND */
+/* QUESTION GENERATOR */
 async function generateQuestions() {
   const topic = document.getElementById('qTopic').value.trim();
   const type = document.getElementById('qType').value;
@@ -472,36 +561,21 @@ async function generateQuestions() {
 
   try {
     const response = await fetch(API_BASE + '/api/generate-questions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'accept': 'application/json'
-      },
-      body: JSON.stringify({
-        topic: topic,
-        question_type: type
-      })
+      method:'POST',
+      headers:{'Content-Type':'application/json','accept':'application/json'},
+      body:JSON.stringify({topic:topic,question_type:type})
     });
 
     const data = await response.json();
-
-    if (!response.ok) {
-      const message = typeof data.detail === 'string'
-        ? data.detail
-        : 'Question generation failed. Please try again.';
-      throw new Error(message);
-    }
-
-    if (!data.questions) {
-      throw new Error('No questions were received from the AI.');
-    }
+    if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Question generation failed.');
+    if (!data.questions) throw new Error('No questions were received from the AI.');
 
     out.className = 'output';
     out.textContent = data.questions;
     await saveStudentTask('Question Generator', 'Topic: ' + topic + ' | Type: ' + type, data.questions);
     studySession();
 
-  } catch (error) {
+  } catch(error) {
     out.className = 'output empty';
     out.textContent = 'Unable to generate questions: ' + error.message;
   } finally {
@@ -510,7 +584,7 @@ async function generateQuestions() {
   }
 }
 
-/* LIVE GEMINI AI DOUBT SOLVER */
+/* DOUBT SOLVER */
 async function solveDoubt() {
   const q = document.getElementById('doubtInput').value.trim();
   const level = document.getElementById('explainLevel').value;
@@ -531,25 +605,16 @@ async function solveDoubt() {
   try {
     const response = await fetch(API_BASE + '/api/doubt', {
       method:'POST',
-      headers:{
-        'Content-Type':'application/json',
-        'accept':'application/json'
-      },
+      headers:{'Content-Type':'application/json','accept':'application/json'},
       body:JSON.stringify({
-        question: q + '\n\nExplanation style: ' + level +
+        question:q + '\n\nExplanation style: ' + level +
         '. Give a clear answer with headings, points and simple examples.'
       })
     });
 
     const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.detail || 'AI service error. Please try again.');
-    }
-
-    if (!data.answer) {
-      throw new Error('No answer received from AI.');
-    }
+    if (!response.ok) throw new Error(data.detail || 'AI service error. Please try again.');
+    if (!data.answer) throw new Error('No answer received from AI.');
 
     out.className = 'output';
     out.textContent = data.answer;
@@ -558,8 +623,8 @@ async function solveDoubt() {
 
   } catch(error) {
     out.className = 'output empty';
-    out.textContent = 'Unable to connect to StudyGenius AI: ' +
-      error.message + '\n\nPlease try again in a moment.';
+    out.textContent = 'Unable to connect to StudyGenius AI: ' + error.message +
+      '\n\nPlease try again in a moment.';
   } finally {
     button.disabled = false;
     button.textContent = 'Explain concept';
@@ -567,7 +632,6 @@ async function solveDoubt() {
 }
 
 /* SMART QUIZ */
-// Larger question bank: each quiz randomly selects 5 different questions.
 const quizBank = [
 {q:'Which language is used to structure web pages?',opts:['CSS','HTML','Python','SQL'],a:1,ex:'HTML defines the structure and content of a web page.'},
 {q:'Which data structure follows FIFO?',opts:['Stack','Tree','Queue','Graph'],a:2,ex:'A queue follows First In, First Out (FIFO).'},
@@ -592,74 +656,65 @@ const quizBank = [
 ];
 
 function getRandomQuizSet() {
-  return [...quizBank].sort(() => Math.random() - 0.5).slice(0, 5);
+  return [...quizBank].sort(() => Math.random() - 0.5).slice(0,5);
 }
-let quizData = getRandomQuizSet();
 
+let quizData=getRandomQuizSet();
 let qi=0,chosen=null,score=0,answered=0;
+let quizSaved=false;
 
 function renderQuiz() {
-  const area = document.getElementById('quizArea');
+  const area=document.getElementById('quizArea');
 
-  if (qi >= quizData.length) {
-    area.innerHTML = '<h2>Quiz complete! 🎉</h2><p>You scored <strong>' +
-      score + ' / ' + quizData.length + '</strong>.</p>';
-    document.getElementById('quizFeedback').textContent =
-      'Final score: ' + score + '/' + quizData.length;
-    document.getElementById('quizNext').textContent = 'Quiz completed';
-    document.getElementById('quizNext').disabled = true;
-    saveStudentTask('Smart Quiz', 'Completed ' + quizData.length + ' questions', 'Score: ' + score + '/' + quizData.length + ' (' + Math.round(score / quizData.length * 100) + '%)');
+  if(qi>=quizData.length) {
+    area.innerHTML='<h2>Quiz complete! 🎉</h2><p>You scored <strong>'+score+' / '+quizData.length+'</strong>.</p>';
+    document.getElementById('quizFeedback').textContent='Final score: '+score+'/'+quizData.length;
+    document.getElementById('quizNext').textContent='Quiz completed';
+    document.getElementById('quizNext').disabled=true;
+
+    if(!quizSaved) {
+      quizSaved=true;
+      saveStudentTask('Smart Quiz','Completed '+quizData.length+' questions,
+        'Score: '+score+'/'+quizData.length+' ('+Math.round(score/quizData.length*100)+'%)');
+    }
     updateStats();
     return;
   }
 
-  const q = quizData[qi];
-
-  area.innerHTML = '<span class="pill">Question ' + (qi+1) +
-    ' of ' + quizData.length + '</span><div class="quiz-question">' +
-    safe(q.q) + '</div>' +
+  const q=quizData[qi];
+  area.innerHTML='<span class="pill">Question '+(qi+1)+' of '+quizData.length+'</span><div class="quiz-question">'+safe(q.q)+'</div>'+
     q.opts.map((o,i)=>
-      '<button class="option '+(chosen===i?'selected':'')+'" onclick="chooseOption('+i+')" '+
-      (chosen!==null?'disabled':'')+'>'+String.fromCharCode(65+i)+'. '+safe(o)+'</button>'
+      '<button class="option '+(chosen===i?'selected':'')+'" onclick="chooseOption('+i+')" '+(chosen!==null?'disabled':'')+'>'+String.fromCharCode(65+i)+'. '+safe(o)+'</button>'
     ).join('');
 
-  document.getElementById('quizNext').textContent =
-    qi === quizData.length-1 ? 'See results →' : 'Next question →';
+  document.getElementById('quizNext').textContent=qi===quizData.length-1?'See results →':'Next question →';
 }
 
 function chooseOption(i) {
-  if (chosen !== null) return;
-
-  chosen = i;
+  if(chosen!==null)return;
+  chosen=i;
   answered++;
-
-  if (i === quizData[qi].a) score++;
-
+  if(i===quizData[qi].a)score++;
   renderQuiz();
-
-  const f = document.getElementById('quizFeedback');
-  f.className = 'output';
-  f.textContent = (i===quizData[qi].a?'Correct! ✓ ':'Not quite. ') +
-    quizData[qi].ex;
-
+  const f=document.getElementById('quizFeedback');
+  f.className='output';
+  f.textContent=(i===quizData[qi].a?'Correct! ✓ ':'Not quite. ')+quizData[qi].ex;
   updateStats();
 }
 
 function nextQuestion() {
-  if (chosen === null && qi < quizData.length) {
-    document.getElementById('quizFeedback').textContent =
-      'Please choose an answer first.';
+  if(chosen===null && qi<quizData.length) {
+    document.getElementById('quizFeedback').textContent='Please choose an answer first.';
     return;
   }
-
   qi++;
-  chosen = null;
+  chosen=null;
   renderQuiz();
 }
 
 function restartQuiz() {
-  quizData = getRandomQuizSet();
-  qi=0;chosen=null;score=0;answered=0;
+  quizData=getRandomQuizSet();
+  qi=0;chosen=null;score=0;answered=0;quizSaved=false;
   document.getElementById('quizNext').disabled=false;
   document.getElementById('quizFeedback').className='output empty';
   document.getElementById('quizFeedback').textContent='Choose an answer to begin.';
@@ -671,106 +726,82 @@ function restartQuiz() {
 let tasks=[],sessions=0;
 
 function addTask() {
-  const input = document.getElementById('taskInput');
-  const title = input.value.trim();
+  const input=document.getElementById('taskInput');
+  const title=input.value.trim();
+  if(!title)return;
 
-  if (!title) return;
-
-  tasks.push({
-    title,
-    subject:document.getElementById('taskSubject').value,
-    done:false
-  });
-
+  tasks.push({title,subject:document.getElementById('taskSubject').value,done:false});
   input.value='';
-  saveStudentTask('Planner - Task Added', title, JSON.stringify(tasks));
+  saveStudentTask('Planner - Task Added',title,JSON.stringify(tasks));
   renderTasks();
   updateStats();
 }
 
 function toggleTask(i) {
-  tasks[i].done = !tasks[i].done;
-  saveStudentTask('Planner - Task Updated', tasks[i].title, JSON.stringify(tasks[i]));
+  tasks[i].done=!tasks[i].done;
+  saveStudentTask('Planner - Task Updated',tasks[i].title,JSON.stringify(tasks[i]));
   renderTasks();
   updateStats();
 }
 
 function removeTask(i) {
-  const removedTask = tasks[i];
+  const removedTask=tasks[i];
   tasks.splice(i,1);
-  saveStudentTask('Planner - Task Removed', removedTask ? removedTask.title : '', JSON.stringify(tasks));
+  saveStudentTask('Planner - Task Removed',removedTask?removedTask.title:'',JSON.stringify(tasks));
   renderTasks();
   updateStats();
 }
 
 function renderTasks() {
-  const list = document.getElementById('taskList');
+  const list=document.getElementById('taskList');
+  document.getElementById('taskCount').textContent=tasks.length+' task'+(tasks.length===1?'':'s');
 
-  document.getElementById('taskCount').textContent =
-    tasks.length + ' task' + (tasks.length===1?'':'s');
-
-  if (!tasks.length) {
+  if(!tasks.length) {
     list.innerHTML='<div class="empty-state">Your planner is empty. Add a task above.</div>';
-    document.getElementById('dashboardTasks').innerHTML=
-      '<div class="empty-state">No tasks yet. Add your first study task in the planner.</div>';
+    document.getElementById('dashboardTasks').innerHTML='<div class="empty-state">No tasks yet. Add your first study task in the planner.</div>';
     return;
   }
 
-  list.innerHTML = tasks.map((t,i)=>
-    '<div class="task"><input type="checkbox" '+(t.done?'checked':'')+
-    ' onchange="toggleTask('+i+')"><div><strong style="'+
-    (t.done?'text-decoration:line-through;color:#8b94aa':'')+'">'+
-    safe(t.title)+'</strong><small>'+safe(t.subject)+
-    '</small></div><button class="secondary small-btn" onclick="removeTask('+i+
-    ')">Remove</button></div>'
+  list.innerHTML=tasks.map((t,i)=>
+    '<div class="task"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+i+')"><div><strong style="'+(t.done?'text-decoration:line-through;color:#8b94aa':'')+'">'+safe(t.title)+'</strong><small>'+safe(t.subject)+'</small></div><button class="secondary small-btn" onclick="removeTask('+i+')">Remove</button></div>'
   ).join('');
 
-  document.getElementById('dashboardTasks').innerHTML =
-    tasks.slice(0,4).map((t,i)=>
-      '<div class="task"><input type="checkbox" '+(t.done?'checked':'')+
-      ' onchange="toggleTask('+i+')"><div><strong>'+safe(t.title)+
-      '</strong><small>'+safe(t.subject)+'</small></div><span class="pill">'+
-      (t.done?'Done':'To do')+'</span></div>'
-    ).join('');
+  document.getElementById('dashboardTasks').innerHTML=tasks.slice(0,4).map((t,i)=>
+    '<div class="task"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+i+')"><div><strong>'+safe(t.title)+'</strong><small>'+safe(t.subject)+'</small></div><span class="pill">'+(t.done?'Done':'To do')+'</span></div>'
+  ).join('');
 }
 
 function studySession() {
   sessions++;
-  saveStudentTask('Study Session', 'Study session completed', 'Total sessions in this browser: ' + sessions);
+  saveStudentTask('Study Session','Study session completed','Total sessions in this browser: '+sessions);
   updateStats();
 }
 
 /* PROGRESS */
 function updateStats() {
-  const done = tasks.filter(t=>t.done).length;
-  const percent = tasks.length ? Math.round(done/tasks.length*100) : 0;
+  const done=tasks.filter(t=>t.done).length;
+  const percent=tasks.length?Math.round(done/tasks.length*100):0;
 
   document.getElementById('sessionsStat').textContent=sessions;
   document.getElementById('tasksStat').textContent=done;
-  document.getElementById('scoreStat').textContent=
-    answered ? Math.round(score/answered*100)+'%' : '—';
+  document.getElementById('scoreStat').textContent=answered?Math.round(score/answered*100)+'%':'—';
   document.getElementById('goalsStat').textContent=tasks.length;
 
   document.getElementById('progressSessions').textContent=sessions;
   document.getElementById('progressTasks').textContent=done;
-  document.getElementById('progressScore').textContent=
-    answered ? score+'/'+answered : '—';
+  document.getElementById('progressScore').textContent=answered?score+'/'+answered:'—';
   document.getElementById('progressPercent').textContent=percent+'%';
   document.getElementById('progressBar').style.width=percent+'%';
 
-  document.getElementById('progressMessage').textContent =
-    tasks.length
-      ? done+' of '+tasks.length+' tasks completed. '+
-        (percent===100?'Great work! All goals completed.':'Keep going—you are making progress!')
-      : 'Add tasks to begin tracking your progress.';
+  document.getElementById('progressMessage').textContent=tasks.length
+    ?done+' of '+tasks.length+' tasks completed. '+(percent===100?'Great work! All goals completed.':'Keep going—you are making progress!')
+    :'Add tasks to begin tracking your progress.';
 }
 
 /* INITIALIZE */
-const hour = new Date().getHours();
-
-document.getElementById('greeting').textContent =
-  (hour<12?'Good morning':hour<18?'Good afternoon':'Good evening')+
-  ', Student! 👋';
+const hour=new Date().getHours();
+document.getElementById('greeting').textContent=
+  (hour<12?'Good morning':hour<18?'Good afternoon':'Good evening')+', Student! 👋';
 
 renderQuiz();
 renderTasks();
