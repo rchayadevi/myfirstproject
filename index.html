@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>StudyGenius AI — Smart Study Workspace</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--bg:#f5f7fc;--card:#fff;--ink:#18213b;--muted:#68738e;--primary:#6257e8;--pale:#eeedff;--line:#e7eaf3;--green:#19a879;--shadow:0 8px 30px #25315b0a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Inter,system-ui,sans-serif;color:var(--ink)}
@@ -23,6 +24,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 .tool-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}.workspace{background:white;border:1px solid var(--line);border-radius:17px;padding:20px}.workspace h3{margin:0 0 8px}.workspace p.sub{color:var(--muted);margin:0 0 16px;font-size:13px}.workspace textarea{min-height:180px;resize:vertical;line-height:1.6}.output{background:#f8f8ff;border:1px dashed #d9d5ff;border-radius:13px;padding:15px;margin-top:15px;min-height:80px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.output.empty{color:#929ab0}.tips{background:white;border:1px solid var(--line);padding:18px;border-radius:17px}.tips h3{margin-top:0}.tips li{color:var(--muted);font-size:13px;line-height:1.65;margin:8px 0}
 .option{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);margin:8px 0}.option.selected{border-color:var(--primary);background:var(--pale);color:var(--primary)}.notice{padding:12px;border-radius:12px;background:#fff8e9;color:#8c5a11;font-size:13px;margin-top:13px}.resource{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);gap:12px}.resource p{margin:4px 0 0;color:var(--muted);font-size:12px}.small-btn{padding:8px 11px;font-size:12px}.empty-state{padding:26px;text-align:center;color:var(--muted)}.footer-note{color:#9aa2b7;font-size:12px;margin:24px 0}
 .admin-stat{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.admin-stat p{color:var(--muted);font-size:13px;margin:0}.admin-stat h2{font-size:28px;margin:10px 0 0}.admin-controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.admin-controls input{flex:1;min-width:200px}.activity-card{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;margin:12px 0;overflow-wrap:anywhere}.activity-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.activity-card h3{margin:0;font-size:16px}.activity-meta{font-size:12px;color:var(--muted);margin:9px 0}.activity-content{background:#f8f8ff;border-radius:10px;padding:12px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;font-size:13px;line-height:1.6}.activity-label{font-size:11px;font-weight:800;color:var(--muted);margin:12px 0 5px}.admin-message{padding:15px;border-radius:12px;background:#f5f3ff;color:#5d52ce;margin:12px 0}
+.account-panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.account-info{display:flex;align-items:center;gap:12px}.account-info p{margin:4px 0 0;color:var(--muted);font-size:13px}.account-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.account-actions select{width:auto;min-width:170px}#googleLoginStatus{font-size:12px;color:var(--muted);margin-top:8px}
 @media(max-width:1050px){.sidebar{width:215px}.stats{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}.tool-layout{grid-template-columns:1fr}.tips{display:none}}
 @media(max-width:700px){.app{display:block}.sidebar{width:100%;height:auto;padding:12px;display:block;border-right:0;border-bottom:1px solid var(--line)}.brand{margin-bottom:10px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px}.main{padding:17px}.topbar{align-items:flex-start}.hello h1{font-size:22px}.top-actions .secondary{display:none}.hero{padding:20px}.hero h2{font-size:20px}.hero-art{display:none}.stats{gap:9px}.stat{padding:13px}.stat h3{font-size:22px}.grid3{grid-template-columns:1fr}.avatar{width:35px;height:35px}}
 </style>
@@ -38,15 +40,16 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 <div class="side-bottom"><strong>✨ Study smarter</strong><p>Break big goals into small daily wins. Keep learning consistently!</p><span class="pill">Student workspace</span></div>
 </aside>
 <main class="main">
-<header class="topbar"><div class="hello"><h1 id="greeting">Good evening, Student! 👋</h1><p>Ready to make today a productive study day?</p></div><div class="top-actions"><button class="secondary" onclick="showPage('planner')">＋ Add task</button><div class="avatar">S</div></div></header>
+<header class="topbar"><div class="hello"><h1 id="greeting">Good evening, Student! 👋</h1><p>Ready to make today a productive study day?</p></div><div class="top-actions"><button class="secondary" onclick="showPage('planner')">＋ Add task</button><div class="avatar" id="topAvatar">S</div></div></header>
 
 <section class="page active" id="dashboard">
+<div class="account-panel">
+ <div class="account-info"><div class="avatar" id="accountAvatar">S</div><div><strong id="accountName">Welcome, Student!</strong><p id="accountEmail">Sign in with Google to connect your account.</p><div id="googleLoginStatus">Google account not connected.</div></div></div>
+ <div class="account-actions"><div id="googleButton"></div><button id="googleLogoutButton" class="secondary" onclick="googleLogout()" style="display:none">Logout</button>
+ <select id="departmentSelect" onchange="saveDepartment()"><option value="">Select Department</option><option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>AI & DS</option><option>AI & ML</option><option>Mechanical</option><option>Civil</option><option>Other</option></select></div>
+</div>
 <div class="hero"><div><h2>Your learning journey starts here.</h2><p>Organize your notes, practice questions, and build confidence—one study session at a time.</p><button onclick="showPage('summarizer')">Explore study tools →</button></div><div class="hero-art">📚✨</div></div>
-<div class="stats">
-<div class="stat"><div class="stat-top">Study sessions <span class="stat-icon">⏱</span></div><h3 id="sessionsStat">0</h3><small>Keep your streak going</small></div>
-<div class="stat"><div class="stat-top">Tasks completed <span class="stat-icon">✓</span></div><h3 id="tasksStat">0</h3><small>Small steps count</small></div>
-<div class="stat"><div class="stat-top">Quiz score <span class="stat-icon">◎</span></div><h3 id="scoreStat">—</h3><small>Take a quiz to track</small></div>
-<div class="stat"><div class="stat-top">Study goals <span class="stat-icon">♧</span></div><h3 id="goalsStat">0</h3><small>Tasks in your planner</small></div></div>
+<div class="stats"><div class="stat"><div class="stat-top">Study sessions <span class="stat-icon">⏱</span></div><h3 id="sessionsStat">0</h3><small>Keep your streak going</small></div><div class="stat"><div class="stat-top">Tasks completed <span class="stat-icon">✓</span></div><h3 id="tasksStat">0</h3><small>Small steps count</small></div><div class="stat"><div class="stat-top">Quiz score <span class="stat-icon">◎</span></div><h3 id="scoreStat">—</h3><small>Take a quiz to track</small></div><div class="stat"><div class="stat-top">Study goals <span class="stat-icon">♧</span></div><h3 id="goalsStat">0</h3><small>Tasks in your planner</small></div></div>
 <div class="section-head"><div><h2>Study tools</h2><p>Your all-in-one learning toolkit</p></div></div>
 <div class="grid3">
 <div class="feature" onclick="showPage('summarizer')"><div class="ico">📄</div><h3>Notes Summarizer</h3><p>Turn long notes into concise key points.</p><span>Summarize notes →</span></div>
@@ -57,7 +60,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 <div class="feature" onclick="showPage('resources')"><div class="ico">🌐</div><h3>Learning Resources</h3><p>Explore helpful learning sites and courses.</p><span>Explore resources →</span></div></div>
 <div class="section-head"><div><h2>Today's study plan</h2><p>Tasks from your planner</p></div><button class="secondary small-btn" onclick="showPage('planner')">View planner</button></div>
 <div class="card" id="dashboardTasks"><div class="empty-state">No tasks yet. Add your first study task in the planner.</div></div>
-<div class="footer-note">StudyGenius AI · Smart study workspace · Activities are saved anonymously.</div>
+<div class="footer-note">StudyGenius AI · Smart study workspace · Activities are saved through your StudyGenius account when signed in.</div>
 </section>
 
 <section class="page" id="summarizer"><div class="section-head"><div><h2>Notes Summarizer 📄</h2><p>Paste your notes to create a quick study summary.</p></div></div><div class="tool-layout"><div class="workspace"><h3>Your notes</h3><p class="sub">Paste text from your lecture notes, textbook, or PDF.</p><textarea id="notesInput" placeholder="Paste your notes here…"></textarea><div class="input-row"><input id="notesFile" type="file" accept=".txt,.pdf,text/plain,application/pdf" class="input"><span style="font-size:12px;color:var(--muted)">Upload a .txt or .pdf file, or paste notes above.</span></div><div class="input-row"><select id="summaryStyle" style="max-width:190px"><option value="bullets">Key points</option><option value="short">Short summary</option><option value="study">Study notes + terms</option></select><button onclick="summarizeNotes()">Summarize notes</button><button class="secondary" onclick="clearNotes()">Clear</button></div><div id="summaryOutput" class="output empty">Your summary will appear here.</div></div><aside class="tips"><h3>Study tips</h3><ul><li>Use clear, well-structured notes.</li><li>Review key terms after summarizing.</li><li>Turn each key point into a question.</li></ul></aside></div><div class="notice">Your notes are processed through the StudyGenius backend.</div></section>
@@ -82,30 +85,82 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 <section class="page" id="progress"><div class="section-head"><div><h2>My Progress ↗</h2><p>Your learning activity at a glance.</p></div></div><div class="stats"><div class="stat"><div class="stat-top">Study sessions</div><h3 id="progressSessions">0</h3></div><div class="stat"><div class="stat-top">Completed tasks</div><h3 id="progressTasks">0</h3></div><div class="stat"><div class="stat-top">Latest quiz score</div><h3 id="progressScore">—</h3></div><div class="stat"><div class="stat-top">Task completion</div><h3 id="progressPercent">0%</h3></div></div><div class="workspace"><h3>Progress overview</h3><p class="sub">Your task completion progress updates as you check off study goals.</p><div class="progress"><i id="progressBar" style="width:0%"></i></div><p id="progressMessage" style="color:var(--muted)">Add tasks to begin tracking your progress.</p><button onclick="showPage('planner')">Manage study tasks</button><button class="secondary" onclick="studySession()">＋ Log study session</button></div></section>
 
 <section class="page" id="admin">
-<div id="adminLoginBox" class="workspace" style="max-width:460px;margin:35px auto">
-<h2>Admin Login 🔐</h2><p class="sub">Enter the admin password to view student activity records.</p>
-<form onsubmit="adminLogin(event)"><label for="adminPassword">Admin password</label><input id="adminPassword" class="input" type="password" placeholder="Enter admin password" required autocomplete="current-password"><div class="input-row"><button id="adminLoginButton" type="submit">Login</button></div></form>
-<div id="adminLoginStatus" class="admin-message">Please sign in to continue.</div>
-</div>
-<div id="adminPanel" style="display:none">
-<div class="section-head"><div><h2>Admin Dashboard ⚙</h2><p>Student activities saved in the backend database.</p></div><div><button class="secondary" onclick="loadAdminData()">↻ Refresh</button> <button onclick="adminLogout()">Logout</button></div></div>
+<div id="adminLoginBox" class="workspace" style="max-width:460px;margin:35px auto"><h2>Admin Login 🔐</h2><p class="sub">Enter the admin password to view student activity records.</p>
+<form onsubmit="adminLogin(event)"><label for="adminPassword">Admin password</label><input id="adminPassword" class="input" type="password" placeholder="Enter admin password" required autocomplete="current-password"><div class="input-row"><button id="adminLoginButton" type="submit">Login</button></div></form><div id="adminLoginStatus" class="admin-message">Please sign in to continue.</div></div>
+<div id="adminPanel" style="display:none"><div class="section-head"><div><h2>Admin Dashboard ⚙</h2><p>Student activities saved in the backend database.</p></div><div><button class="secondary" onclick="loadAdminData()">↻ Refresh</button> <button onclick="adminLogout()">Logout</button></div></div>
 <div class="stats"><div class="admin-stat"><p>Total activities</p><h2 id="adminTotal">0</h2></div><div class="admin-stat"><p>Unique browser IDs</p><h2 id="adminStudents">0</h2></div><div class="admin-stat"><p>Activity types</p><h2 id="adminTypes">0</h2></div><div class="admin-stat"><p>Latest activity</p><h2 id="adminLatest" style="font-size:15px">—</h2></div></div>
-<div class="workspace"><div class="section-head"><div><h3>Student activity records</h3><p class="sub">Activities fetched from the backend database.</p></div></div><div class="admin-controls"><input class="input" id="adminSearch" placeholder="Search by student ID, task type or activity..." oninput="renderAdminTasks()"><button class="secondary" onclick="loadAdminData()">Refresh records</button></div><div id="adminStatus" class="admin-message">Loading activity records...</div><div id="adminActivityList"></div></div>
-</div>
+<div class="workspace"><div class="section-head"><div><h3>Student activity records</h3><p class="sub">Activities fetched from the backend database.</p></div></div><div class="admin-controls"><input class="input" id="adminSearch" placeholder="Search by student ID, task type or activity..." oninput="renderAdminTasks()"><button class="secondary" onclick="loadAdminData()">Refresh records</button></div><div id="adminStatus" class="admin-message">Loading activity records...</div><div id="adminActivityList"></div></div></div>
 </section>
 </main></div>
 
 <script>
 'use strict';
 const API_BASE='https://myfirstproject-paf2.onrender.com';
+const GOOGLE_CLIENT_ID='-5olc0hqn4a1h1etc1u70482gegcalum9.apps.googleusercontent.com';
+
+/* STUDENT ID AND GOOGLE LOGIN */
 function getStudentId(){let id=localStorage.getItem('studyGeniusStudentId');if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'student-'+Date.now()+'-'+Math.random().toString(36).slice(2);localStorage.setItem('studyGeniusStudentId',id);}return id;}
-async function saveStudentTask(type,input,output){try{const r=await fetch(API_BASE+'/api/save-task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({student_id:getStudentId(),task_type:String(type||'Activity'),input_text:String(input||''),output_text:String(output||'')})});if(!r.ok)throw new Error('Could not save activity');return true;}catch(e){console.warn('Activity was not saved:',e.message);return false;}}
+let googleCredential=sessionStorage.getItem('studyGeniusGoogleToken')||'';
+let googleStudent=null;
+try{googleStudent=JSON.parse(sessionStorage.getItem('studyGeniusGoogleUser')||'null');}catch(e){googleStudent=null;}
+
+function initializeGoogleLogin(){
+ const status=document.getElementById('googleLoginStatus');
+ if(!window.google||!google.accounts){status.textContent='Loading Google Login...';setTimeout(initializeGoogleLogin,700);return;}
+ google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleGoogleLogin});
+ const button=document.getElementById('googleButton');button.innerHTML='';
+ if(!googleCredential){google.accounts.id.renderButton(button,{theme:'outline',size:'large',shape:'pill',text:'signin_with'});}
+ updateGoogleAccountUI();
+}
+async function handleGoogleLogin(response){
+ const status=document.getElementById('googleLoginStatus');status.textContent='Verifying your Google account...';
+ try{
+  const r=await fetch(API_BASE+'/api/auth/google',{method:'POST',headers:{'Authorization':'Bearer '+response.credential}});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.detail||'Google login failed.');
+  googleCredential=response.credential;googleStudent=data.user||data.student||data;
+  sessionStorage.setItem('studyGeniusGoogleToken',googleCredential);
+  sessionStorage.setItem('studyGeniusGoogleUser',JSON.stringify(googleStudent));
+  updateGoogleAccountUI();status.textContent='Google login successful!';
+ }catch(e){status.textContent='Login failed: '+e.message;console.error(e);}
+}
+function updateGoogleAccountUI(){
+ const name=googleStudent?.name||googleStudent?.given_name||googleStudent?.email||'Student';
+ const email=googleStudent?.email||'Google account connected';
+ document.getElementById('accountName').textContent=googleCredential?'Welcome, '+name+'!':'Welcome, Student!';
+ document.getElementById('accountEmail').textContent=googleCredential?email:'Sign in with Google to connect your account.';
+ document.getElementById('accountAvatar').textContent=name.charAt(0).toUpperCase();
+ document.getElementById('topAvatar').textContent=name.charAt(0).toUpperCase();
+ document.getElementById('googleLoginStatus').textContent=googleCredential?'Google account connected.':'Google account not connected.';
+ document.getElementById('googleLogoutButton').style.display=googleCredential?'inline-block':'none';
+ document.getElementById('googleButton').style.display=googleCredential?'none':'block';
+}
+function googleLogout(){
+ googleCredential='';googleStudent=null;
+ sessionStorage.removeItem('studyGeniusGoogleToken');sessionStorage.removeItem('studyGeniusGoogleUser');
+ if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();
+ updateGoogleAccountUI();
+}
+function saveDepartment(){localStorage.setItem('studyGeniusDepartment',document.getElementById('departmentSelect').value);}
+function loadDepartment(){document.getElementById('departmentSelect').value=localStorage.getItem('studyGeniusDepartment')||'';}
+
+async function saveStudentTask(type,input,output){
+ try{
+  const headers={'Content-Type':'application/json'};
+  if(googleCredential)headers['Authorization']='Bearer '+googleCredential;
+  const r=await fetch(API_BASE+'/api/save-task',{method:'POST',headers,body:JSON.stringify({student_id:getStudentId(),task_type:String(type||'Activity'),input_text:String(input||''),output_text:String(output||'')})});
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.detail||'Could not save activity');}
+  return true;
+ }catch(e){console.warn('Activity was not saved:',e.message);return false;}
+}
+
+/* NAVIGATION */
 const pages=[...document.querySelectorAll('.page')];
 function showPage(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='admin')showAdminGate();}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ADMIN LOGIN AND DASHBOARD */
+/* ADMIN */
 let adminTasks=[];
 function showAdminGate(){sessionStorage.removeItem('studyGeniusAdminToken');document.getElementById('adminLoginBox').style.display='block';document.getElementById('adminPanel').style.display='none';document.getElementById('adminPassword').value='';document.getElementById('adminLoginStatus').textContent='Enter your admin password to continue.';}
 async function adminLogin(event){event.preventDefault();const password=document.getElementById('adminPassword').value;const button=document.getElementById('adminLoginButton');const status=document.getElementById('adminLoginStatus');button.disabled=true;button.textContent='Checking...';status.textContent='Verifying admin password...';try{const r=await fetch(API_BASE+'/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.detail||'Invalid admin password.');if(!data.token)throw new Error('Login response did not contain an access token.');sessionStorage.setItem('studyGeniusAdminToken',data.token);document.getElementById('adminLoginBox').style.display='none';document.getElementById('adminPanel').style.display='block';await loadAdminData();}catch(e){status.textContent='Login failed: '+e.message;}finally{button.disabled=false;button.textContent='Login';}}
@@ -165,7 +220,8 @@ function studySession(){sessions++;saveStudentTask('Study Session','Study sessio
 function updateStats(){const done=tasks.filter(t=>t.done).length;const percent=tasks.length?Math.round(done/tasks.length*100):0;document.getElementById('sessionsStat').textContent=sessions;document.getElementById('tasksStat').textContent=done;document.getElementById('scoreStat').textContent=answered?Math.round(score/answered*100)+'%':'—';document.getElementById('goalsStat').textContent=tasks.length;document.getElementById('progressSessions').textContent=sessions;document.getElementById('progressTasks').textContent=done;document.getElementById('progressScore').textContent=answered?score+'/'+answered:'—';document.getElementById('progressPercent').textContent=percent+'%';document.getElementById('progressBar').style.width=percent+'%';document.getElementById('progressMessage').textContent=tasks.length?done+' of '+tasks.length+' tasks completed. '+(percent===100?'Great work! All goals completed.':'Keep going—you are making progress!'):'Add tasks to begin tracking your progress.';}
 
 /* INITIALIZE */
-const hour=new Date().getHours();document.getElementById('greeting').textContent=(hour<12?'Good morning':hour<18?'Good afternoon':'Good evening')+', Student! 👋';renderQuiz();renderTasks();updateStats();
+const hour=new Date().getHours();document.getElementById('greeting').textContent=(hour<12?'Good morning':hour<18?'Good afternoon':'Good evening')+', Student! 👋';
+renderQuiz();renderTasks();updateStats();loadDepartment();initializeGoogleLogin();
 </script>
 </body>
 </html>
