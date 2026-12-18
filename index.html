@@ -9,11 +9,11 @@
 :root{--bg:#f5f7fc;--card:#fff;--ink:#18213b;--muted:#68738e;--primary:#6257e8;--pale:#eeedff;--line:#e7eaf3;--green:#19a879;--shadow:0 8px 30px #25315b0a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Inter,system-ui,sans-serif;color:var(--ink)}
 button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;font-weight:650;background:var(--primary);color:white}button:disabled{opacity:.6;cursor:not-allowed}button.secondary{background:#f0f2f9;color:var(--ink)}
-.app{display:flex;min-height:100vh}.sidebar{width:248px;background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px;flex-shrink:0}
+.app{display:none;min-height:100vh}.sidebar{width:248px;background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px;flex-shrink:0}
 .brand{display:flex;gap:11px;align-items:center;padding:0 9px;font-weight:800;font-size:18px}.logo{background:linear-gradient(135deg,#7165f4,#a18cff);color:white;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:20px}
 .nav-label{color:#9aa2b7;font-size:11px;font-weight:800;letter-spacing:1.3px;padding:0 12px;margin-bottom:7px}.nav{display:grid;gap:5px}.nav button{background:transparent;color:#64708b;text-align:left;display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;font-weight:600}.nav button.active,.nav button:hover{background:var(--pale);color:var(--primary)}
 .side-bottom{margin-top:auto;background:#f5f3ff;padding:16px;border-radius:16px}.side-bottom p{font-size:12px;color:var(--muted);line-height:1.5}
-.main{flex:1;min-width:0;padding:26px clamp(16px,3vw,38px)}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:27px}.hello h1{margin:0;font-size:26px}.hello p{margin:6px 0 0;color:var(--muted)}.top-actions{display:flex;gap:10px;align-items:center}.avatar{width:40px;height:40px;border-radius:50%;background:#e6e3ff;color:#5e51d9;display:grid;place-items:center;font-weight:800}
+.main{flex:1;min-width:0;padding:26px clamp(16px,3vw,38px)}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:27px}.hello h1{margin:0;font-size:26px}.hello p{margin:6px 0 0;color:var(--muted)}.top-actions{display:flex;gap:10px;align-items:center}.avatar{width:40px;height:40px;border-radius:50%;background:#e6e3ff;color:#5e51d9;display:grid;place-items:center;font-weight:800;overflow:hidden}
 .page{display:none}.page.active{display:block}.hero{background:linear-gradient(115deg,#6459e9,#8678f6);color:#fff;border-radius:22px;padding:27px;display:flex;justify-content:space-between;gap:20px;align-items:center;box-shadow:var(--shadow)}.hero h2{font-size:25px;margin:0 0 8px}.hero p{margin:0;color:#e8e6ff;line-height:1.5;max-width:520px}.hero-art{font-size:70px}.hero button{background:#fff;color:#6155df;margin-top:17px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:20px 0}.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow)}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.stat-icon{background:var(--pale);color:var(--primary);width:34px;height:34px;display:grid;place-items:center;border-radius:10px}.stat h3{font-size:26px;margin:13px 0 5px}.stat small{color:var(--green)}
 .section-head{display:flex;align-items:center;justify-content:space-between;margin:25px 0 13px;gap:10px}.section-head h2{font-size:18px;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
@@ -25,11 +25,21 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 .option{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);margin:8px 0}.option.selected{border-color:var(--primary);background:var(--pale);color:var(--primary)}.notice{padding:12px;border-radius:12px;background:#fff8e9;color:#8c5a11;font-size:13px;margin-top:13px}.resource{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);gap:12px}.resource p{margin:4px 0 0;color:var(--muted);font-size:12px}.small-btn{padding:8px 11px;font-size:12px}.empty-state{padding:26px;text-align:center;color:var(--muted)}.footer-note{color:#9aa2b7;font-size:12px;margin:24px 0}
 .admin-stat{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.admin-stat p{color:var(--muted);font-size:13px;margin:0}.admin-stat h2{font-size:28px;margin:10px 0 0}.admin-controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.admin-controls input{flex:1;min-width:200px}.activity-card{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;margin:12px 0;overflow-wrap:anywhere}.activity-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.activity-card h3{margin:0;font-size:16px}.activity-meta{font-size:12px;color:var(--muted);margin:9px 0}.activity-content{background:#f8f8ff;border-radius:10px;padding:12px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;font-size:13px;line-height:1.6}.activity-label{font-size:11px;font-weight:800;color:var(--muted);margin:12px 0 5px}.admin-message{padding:15px;border-radius:12px;background:#f5f3ff;color:#5d52ce;margin:12px 0}
 .account-panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.account-info{display:flex;align-items:center;gap:12px}.account-info p{margin:4px 0 0;color:var(--muted);font-size:13px}.account-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.account-actions select{width:auto;min-width:170px}#googleLoginStatus{font-size:12px;color:var(--muted);margin-top:8px}
+#loginGate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}.login-card{background:white;padding:35px;border-radius:20px;text-align:center;max-width:440px;width:100%;box-shadow:0 8px 30px #25315b12}.login-card h1{color:var(--primary);margin-top:0}.login-card p{color:var(--muted);line-height:1.5}.login-card #googleLoginGateButton{display:flex;justify-content:center;margin:25px 0}
 @media(max-width:1050px){.sidebar{width:215px}.stats{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}.tool-layout{grid-template-columns:1fr}.tips{display:none}}
 @media(max-width:700px){.app{display:block}.sidebar{width:100%;height:auto;padding:12px;display:block;border-right:0;border-bottom:1px solid var(--line)}.brand{margin-bottom:10px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px}.main{padding:17px}.topbar{align-items:flex-start}.hello h1{font-size:22px}.top-actions .secondary{display:none}.hero{padding:20px}.hero h2{font-size:20px}.hero-art{display:none}.stats{gap:9px}.stat{padding:13px}.stat h3{font-size:22px}.grid3{grid-template-columns:1fr}.avatar{width:35px;height:35px}}
 </style>
 </head>
 <body>
+<div id="loginGate">
+  <div class="login-card">
+    <h1>StudyGenius AI ✦</h1>
+    <h2>Welcome!</h2>
+    <p>Please sign in with your Google account to continue.</p>
+    <div id="googleLoginGateButton"></div>
+    <p id="loginGateStatus">Please login to access your dashboard.</p>
+  </div>
+</div>
 <div class="app">
 <aside class="sidebar">
 <div class="brand"><div class="logo">✦</div><span>StudyGenius <span style="color:var(--primary)">AI</span></span></div>
@@ -40,11 +50,11 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 <div class="side-bottom"><strong>✨ Study smarter</strong><p>Break big goals into small daily wins. Keep learning consistently!</p><span class="pill">Student workspace</span></div>
 </aside>
 <main class="main">
-<header class="topbar"><div class="hello"><h1 id="greeting">Good evening, Student! 👋</h1><p>Ready to make today a productive study day?</p></div><div class="top-actions"><button class="secondary" onclick="showPage('planner')">＋ Add task</button><div class="avatar" id="topAvatar">S</div></div></header>
+<header class="topbar"><div class="hello"><h1 id="greeting">Welcome!</h1><p>Ready to make today a productive study day?</p></div><div class="top-actions"><button class="secondary" onclick="showPage('planner')">＋ Add task</button><div class="avatar" id="topAvatar">S</div></div></header>
 
 <section class="page active" id="dashboard">
 <div class="account-panel">
- <div class="account-info"><div class="avatar" id="accountAvatar">S</div><div><strong id="accountName">Welcome, Student!</strong><p id="accountEmail">Sign in with Google to connect your account.</p><div id="googleLoginStatus">Google account not connected.</div></div></div>
+ <div class="account-info"><div class="avatar" id="accountAvatar">S</div><div><strong id="accountName">Welcome!</strong><p id="accountEmail">Sign in with Google to connect your account.</p><div id="googleLoginStatus">Google account not connected.</div></div></div>
  <div class="account-actions"><div id="googleButton"></div><button id="googleLogoutButton" class="secondary" onclick="googleLogout()" style="display:none">Logout</button>
  <select id="departmentSelect" onchange="saveDepartment()"><option value="">Select Department</option><option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>AI & DS</option><option>AI & ML</option><option>Mechanical</option><option>Civil</option><option>Other</option></select></div>
 </div>
@@ -98,65 +108,121 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 const API_BASE='https://myfirstproject-paf2.onrender.com';
 const GOOGLE_CLIENT_ID='-5olc0hqn4a1h1etc1u70482gegcalum9.apps.googleusercontent.com';
 
-/* STUDENT ID AND GOOGLE LOGIN */
-function getStudentId(){let id=localStorage.getItem('studyGeniusStudentId');if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'student-'+Date.now()+'-'+Math.random().toString(36).slice(2);localStorage.setItem('studyGeniusStudentId',id);}return id;}
+/* GOOGLE LOGIN AND ACCESS CONTROL */
+function getStudentId(){
+  let id=localStorage.getItem('studyGeniusStudentId');
+  if(!id){
+    id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'student-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+    localStorage.setItem('studyGeniusStudentId',id);
+  }
+  return id;
+}
 let googleCredential=sessionStorage.getItem('studyGeniusGoogleToken')||'';
 let googleStudent=null;
 try{googleStudent=JSON.parse(sessionStorage.getItem('studyGeniusGoogleUser')||'null');}catch(e){googleStudent=null;}
 
-function initializeGoogleLogin(){
- const status=document.getElementById('googleLoginStatus');
- if(!window.google||!google.accounts){status.textContent='Loading Google Login...';setTimeout(initializeGoogleLogin,700);return;}
- google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleGoogleLogin});
- const button=document.getElementById('googleButton');button.innerHTML='';
- if(!googleCredential){google.accounts.id.renderButton(button,{theme:'outline',size:'large',shape:'pill',text:'signin_with'});}
- updateGoogleAccountUI();
+function showLoginGate(message){
+  document.getElementById('loginGate').style.display='flex';
+  document.querySelector('.app').style.display='none';
+  document.getElementById('loginGateStatus').textContent=message||'Please login with Google.';
+}
+function openStudentDashboard(){
+  document.getElementById('loginGate').style.display='none';
+  document.querySelector('.app').style.display='flex';
+  updateGoogleAccountUI();
+  loadDepartment();
+}
+async function initializeGoogleLogin(){
+  showLoginGate('Checking your Google login...');
+  if(!window.google||!window.google.accounts){
+    setTimeout(initializeGoogleLogin,700);
+    return;
+  }
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleGoogleLogin});
+  const button=document.getElementById('googleLoginGateButton');
+  button.innerHTML='';
+  google.accounts.id.renderButton(button,{theme:'outline',size:'large',shape:'pill',text:'signin_with'});
+  if(googleCredential){
+    try{
+      const r=await fetch(API_BASE+'/api/auth/google',{method:'POST',headers:{'Authorization':'Bearer '+googleCredential}});
+      const data=await r.json();
+      if(!r.ok)throw new Error(data.detail||'Login expired.');
+      googleStudent=data.student||data.user||data;
+      if(!googleStudent.name||!googleStudent.email)throw new Error('Google profile details not received.');
+      sessionStorage.setItem('studyGeniusGoogleUser',JSON.stringify(googleStudent));
+      openStudentDashboard();
+      return;
+    }catch(e){
+      googleCredential='';googleStudent=null;
+      sessionStorage.removeItem('studyGeniusGoogleToken');
+      sessionStorage.removeItem('studyGeniusGoogleUser');
+    }
+  }
+  showLoginGate('Please login with your Google account.');
 }
 async function handleGoogleLogin(response){
- const status=document.getElementById('googleLoginStatus');status.textContent='Verifying your Google account...';
- try{
-  const r=await fetch(API_BASE+'/api/auth/google',{method:'POST',headers:{'Authorization':'Bearer '+response.credential}});
-  const data=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(data.detail||'Google login failed.');
-  googleCredential=response.credential;googleStudent=data.user||data.student||data;
-  sessionStorage.setItem('studyGeniusGoogleToken',googleCredential);
-  sessionStorage.setItem('studyGeniusGoogleUser',JSON.stringify(googleStudent));
-  updateGoogleAccountUI();status.textContent='Google login successful!';
- }catch(e){status.textContent='Login failed: '+e.message;console.error(e);}
+  const status=document.getElementById('loginGateStatus');
+  status.textContent='Verifying your Google account...';
+  try{
+    const r=await fetch(API_BASE+'/api/auth/google',{method:'POST',headers:{'Authorization':'Bearer '+response.credential}});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(data.detail||'Google login failed.');
+    googleStudent=data.student||data.user||data;
+    if(!googleStudent.name||!googleStudent.email)throw new Error('Google profile details were not received.');
+    googleCredential=response.credential;
+    sessionStorage.setItem('studyGeniusGoogleToken',googleCredential);
+    sessionStorage.setItem('studyGeniusGoogleUser',JSON.stringify(googleStudent));
+    openStudentDashboard();
+  }catch(e){status.textContent='Login failed: '+e.message;console.error(e);}
 }
 function updateGoogleAccountUI(){
- const name=googleStudent?.name||googleStudent?.given_name||googleStudent?.email||'Student';
- const email=googleStudent?.email||'Google account connected';
- document.getElementById('accountName').textContent=googleCredential?'Welcome, '+name+'!':'Welcome, Student!';
- document.getElementById('accountEmail').textContent=googleCredential?email:'Sign in with Google to connect your account.';
- document.getElementById('accountAvatar').textContent=name.charAt(0).toUpperCase();
- document.getElementById('topAvatar').textContent=name.charAt(0).toUpperCase();
- document.getElementById('googleLoginStatus').textContent=googleCredential?'Google account connected.':'Google account not connected.';
- document.getElementById('googleLogoutButton').style.display=googleCredential?'inline-block':'none';
- document.getElementById('googleButton').style.display=googleCredential?'none':'block';
+  const name=googleStudent?.name||googleStudent?.given_name||googleStudent?.email||'Student';
+  const email=googleStudent?.email||'';
+  const picture=googleStudent?.picture||'';
+  document.getElementById('greeting').textContent='Welcome, '+name+'! 👋';
+  document.getElementById('accountName').textContent='Welcome, '+name+'!';
+  document.getElementById('accountEmail').textContent=email;
+  document.getElementById('googleLoginStatus').textContent='Google account connected.';
+  document.getElementById('accountAvatar').textContent=name.charAt(0).toUpperCase();
+  document.getElementById('topAvatar').textContent=name.charAt(0).toUpperCase();
+  document.getElementById('googleLogoutButton').style.display='inline-block';
+  document.getElementById('googleButton').style.display='none';
+  if(picture){
+    const img=document.createElement('img');
+    img.src=safe(picture);img.alt='Profile';img.style.cssText='width:40px;height:40px;border-radius:50%';
+    document.getElementById('accountAvatar').replaceChildren(img);
+    const topImg=img.cloneNode();document.getElementById('topAvatar').replaceChildren(topImg);
+  }
 }
 function googleLogout(){
- googleCredential='';googleStudent=null;
- sessionStorage.removeItem('studyGeniusGoogleToken');sessionStorage.removeItem('studyGeniusGoogleUser');
- if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();
- updateGoogleAccountUI();
+  googleCredential='';googleStudent=null;
+  sessionStorage.removeItem('studyGeniusGoogleToken');
+  sessionStorage.removeItem('studyGeniusGoogleUser');
+  if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();
+  showLoginGate('You have logged out. Please sign in again.');
 }
 function saveDepartment(){localStorage.setItem('studyGeniusDepartment',document.getElementById('departmentSelect').value);}
 function loadDepartment(){document.getElementById('departmentSelect').value=localStorage.getItem('studyGeniusDepartment')||'';}
 
 async function saveStudentTask(type,input,output){
- try{
-  const headers={'Content-Type':'application/json'};
-  if(googleCredential)headers['Authorization']='Bearer '+googleCredential;
-  const r=await fetch(API_BASE+'/api/save-task',{method:'POST',headers,body:JSON.stringify({student_id:getStudentId(),task_type:String(type||'Activity'),input_text:String(input||''),output_text:String(output||'')})});
-  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.detail||'Could not save activity');}
-  return true;
- }catch(e){console.warn('Activity was not saved:',e.message);return false;}
+  if(!googleCredential)return false;
+  try{
+    const headers={'Content-Type':'application/json','Authorization':'Bearer '+googleCredential};
+    const r=await fetch(API_BASE+'/api/save-task',{method:'POST',headers,body:JSON.stringify({student_id:getStudentId(),task_type:String(type||'Activity'),input_text:String(input||''),output_text:String(output||'')})});
+    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.detail||'Could not save activity');}
+    return true;
+  }catch(e){console.warn('Activity was not saved:',e.message);return false;}
 }
 
 /* NAVIGATION */
 const pages=[...document.querySelectorAll('.page')];
-function showPage(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='admin')showAdminGate();}
+function showPage(id){
+  if(!googleCredential){showLoginGate('Please sign in with Google to continue.');return;}
+  pages.forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='admin')showAdminGate();
+}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -220,8 +286,10 @@ function studySession(){sessions++;saveStudentTask('Study Session','Study sessio
 function updateStats(){const done=tasks.filter(t=>t.done).length;const percent=tasks.length?Math.round(done/tasks.length*100):0;document.getElementById('sessionsStat').textContent=sessions;document.getElementById('tasksStat').textContent=done;document.getElementById('scoreStat').textContent=answered?Math.round(score/answered*100)+'%':'—';document.getElementById('goalsStat').textContent=tasks.length;document.getElementById('progressSessions').textContent=sessions;document.getElementById('progressTasks').textContent=done;document.getElementById('progressScore').textContent=answered?score+'/'+answered:'—';document.getElementById('progressPercent').textContent=percent+'%';document.getElementById('progressBar').style.width=percent+'%';document.getElementById('progressMessage').textContent=tasks.length?done+' of '+tasks.length+' tasks completed. '+(percent===100?'Great work! All goals completed.':'Keep going—you are making progress!'):'Add tasks to begin tracking your progress.';}
 
 /* INITIALIZE */
-const hour=new Date().getHours();document.getElementById('greeting').textContent=(hour<12?'Good morning':hour<18?'Good afternoon':'Good evening')+', Student! 👋';
-renderQuiz();renderTasks();updateStats();loadDepartment();initializeGoogleLogin();
+renderQuiz();
+renderTasks();
+updateStats();
+initializeGoogleLogin();
 </script>
 </body>
 </html>
