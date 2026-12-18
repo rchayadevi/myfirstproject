@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,6 +20,9 @@ input,textarea,select{border:1px solid var(--line);background:#fff;border-radius
 .nav-label{color:#9aa2b7;font-size:11px;font-weight:800;letter-spacing:1.3px;padding:0 12px;margin-bottom:7px}.nav{display:grid;gap:5px}.nav button{background:transparent;color:#64708b;text-align:left;display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;font-weight:600}.nav button.active,.nav button:hover{background:var(--pale);color:var(--primary)}
 .side-bottom{margin-top:auto;background:#f5f3ff;padding:16px;border-radius:16px}.side-bottom p{font-size:12px;color:var(--muted);line-height:1.5}
 .main{flex:1;min-width:0;padding:26px clamp(16px,3vw,38px)}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:27px}.hello h1{margin:0;font-size:26px}.hello p{margin:6px 0 0;color:var(--muted)}.top-actions{display:flex;gap:10px;align-items:center}.avatar{width:40px;height:40px;border-radius:50%;background:#e6e3ff;color:#5e51d9;display:grid;place-items:center;font-weight:800}
+.date-time{background:#f5f3ff;border:1px solid #e7e3ff;border-radius:12px;padding:9px 13px;min-width:175px;text-align:right}
+.date-time .date{font-size:12px;color:#68738e;margin-bottom:4px}
+.date-time .time{font-size:19px;font-weight:800;color:#6257e8;font-variant-numeric:tabular-nums}
 .account-line{font-size:12px;color:var(--muted);margin-top:5px}.page{display:none}.page.active{display:block}
 .hero{background:linear-gradient(115deg,#6459e9,#8678f6);color:#fff;border-radius:22px;padding:27px;display:flex;justify-content:space-between;gap:20px;align-items:center;box-shadow:var(--shadow)}.hero h2{font-size:25px;margin:0 0 8px}.hero p{margin:0;color:#e8e6ff;line-height:1.5;max-width:520px}.hero-art{font-size:70px}.hero button{background:#fff;color:#6155df;margin-top:17px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:20px 0}.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow)}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.stat-icon{background:var(--pale);color:var(--primary);width:34px;height:34px;display:grid;place-items:center;border-radius:10px}.stat h3{font-size:26px;margin:13px 0 5px}.stat small{color:var(--green)}
@@ -31,7 +35,7 @@ input,textarea,select{border:1px solid var(--line);background:#fff;border-radius
 .option{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);margin:8px 0}.option.selected{border-color:var(--primary);background:var(--pale);color:var(--primary)}.notice{padding:12px;border-radius:12px;background:#fff8e9;color:#8c5a11;font-size:13px;margin-top:13px}.resource{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);gap:12px}.resource p{margin:4px 0 0;color:var(--muted);font-size:12px}.small-btn{padding:8px 11px;font-size:12px}.empty-state{padding:26px;text-align:center;color:var(--muted)}.footer-note{color:#9aa2b7;font-size:12px;margin:24px 0}
 .admin-stat{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.admin-stat p{color:var(--muted);font-size:13px;margin:0}.admin-stat h2{font-size:28px;margin:10px 0 0}.admin-controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.admin-controls input{flex:1;min-width:200px}.activity-card{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;margin:12px 0;overflow-wrap:anywhere}.activity-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.activity-card h3{margin:0;font-size:16px}.activity-meta{font-size:12px;color:var(--muted);margin:9px 0}.activity-content{background:#f8f8ff;border-radius:10px;padding:12px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;font-size:13px;line-height:1.6}.activity-label{font-size:11px;font-weight:800;color:var(--muted);margin:12px 0 5px}.admin-message{padding:15px;border-radius:12px;background:#f5f3ff;color:#5d52ce;margin:12px 0}
 @media(max-width:1050px){.sidebar{width:215px}.stats{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}.tool-layout{grid-template-columns:1fr}.tips{display:none}}
-@media(max-width:700px){.app{display:block}.sidebar{width:100%;height:auto;padding:12px;display:block;border-right:0;border-bottom:1px solid var(--line)}.brand{margin-bottom:10px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px}.main{padding:17px}.topbar{align-items:flex-start}.hello h1{font-size:22px}.top-actions .secondary{display:none}.hero{padding:20px}.hero h2{font-size:20px}.hero-art{display:none}.stats{gap:9px}.stat{padding:13px}.stat h3{font-size:22px}.grid3{grid-template-columns:1fr}.avatar{width:35px;height:35px}}
+@media(max-width:700px){.app{display:block}.sidebar{width:100%;height:auto;padding:12px;display:block;border-right:0;border-bottom:1px solid var(--line)}.brand{margin-bottom:10px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px}.main{padding:17px}.topbar{align-items:flex-start;flex-wrap:wrap}.hello h1{font-size:22px}.top-actions{flex-wrap:wrap;justify-content:flex-end}.top-actions .secondary{display:none}.date-time{min-width:0;padding:7px 9px}.date-time .time{font-size:15px}.date-time .date{font-size:10px}.hero{padding:20px}.hero h2{font-size:20px}.hero-art{display:none}.stats{gap:9px}.stat{padding:13px}.stat h3{font-size:22px}.grid3{grid-template-columns:1fr}.avatar{width:35px;height:35px}}
 </style>
 </head>
 <body>
@@ -57,7 +61,15 @@ input,textarea,select{border:1px solid var(--line);background:#fff;border-radius
 <main class="main">
 <header class="topbar">
   <div class="hello"><h1 id="greeting">Welcome to StudyGenius AI! 👋</h1><p id="accountEmail" class="account-line">Your study workspace</p></div>
-  <div class="top-actions"><button class="secondary" onclick="showPage('planner')">＋ Add task</button><div class="avatar" id="topAvatar">S</div><button class="secondary" id="googleLogoutButton" onclick="googleLogout()">Logout</button></div>
+  <div class="top-actions">
+    <button class="secondary" onclick="showPage('planner')">＋ Add task</button>
+    <div class="date-time">
+      <div class="date" id="liveDate">Loading date...</div>
+      <div class="time" id="liveTime">Loading time...</div>
+    </div>
+    <div class="avatar" id="topAvatar">S</div>
+    <button class="secondary" id="googleLogoutButton" onclick="googleLogout()">Logout</button>
+  </div>
 </header>
 
 <section class="page active" id="dashboard">
@@ -144,6 +156,29 @@ input,textarea,select{border:1px solid var(--line);background:#fff;border-radius
 'use strict';
 const API_BASE='https://myfirstproject-paf2.onrender.com';
 const GOOGLE_CLIENT_ID='99736237277-5olc0hqn4a1h1etc1u70482gegcalum9.apps.googleusercontent.com';
+
+/* LIVE DATE AND TIME - INDIA */
+function updateLiveDateTime(){
+  const now=new Date();
+  const date=new Intl.DateTimeFormat('en-IN',{
+    timeZone:'Asia/Kolkata',
+    day:'2-digit',
+    month:'long',
+    year:'numeric'
+  }).format(now);
+  const time=new Intl.DateTimeFormat('en-IN',{
+    timeZone:'Asia/Kolkata',
+    hour:'2-digit',
+    minute:'2-digit',
+    second:'2-digit',
+    hour12:true
+  }).format(now);
+  document.getElementById('liveDate').textContent='📅 '+date;
+  document.getElementById('liveTime').textContent='🕒 '+time;
+}
+updateLiveDateTime();
+setInterval(updateLiveDateTime,1000);
+
 function getStudentId(){let id=localStorage.getItem('studyGeniusStudentId');if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'student-'+Date.now()+'-'+Math.random().toString(36).slice(2);localStorage.setItem('studyGeniusStudentId',id);}return id;}
 let googleCredential=sessionStorage.getItem('studyGeniusGoogleToken')||'',googleStudent=null;
 try{googleStudent=JSON.parse(sessionStorage.getItem('studyGeniusGoogleUser')||'null')}catch(e){googleStudent=null}
